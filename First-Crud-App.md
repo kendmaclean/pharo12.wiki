@@ -15,7 +15,6 @@ First, define the object we want to manage.
 ```smalltalk
 SpPresenter << #Person
     slots: { #name . #age };
-    classVariableNames: ''
     package: 'SpecCRUD-Example-Model'
 ```
 
