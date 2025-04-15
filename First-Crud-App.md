@@ -365,7 +365,7 @@ PersonBrowser >> deletePerson
     *   `defaultLayout` arranges these presenters.
     *   `person:` populates the UI fields from the person object.
     *   `ok` validates input, updates the *copied* `person` instance, and calls `accept` (which makes `openModal` return `true`).
-    *   `cancel` calls `reject` (making `openModal` return `false`).
+    *   `cancel` calls `super cancel` (making `openModal` return `false`).
     *   The class-side method returns the *edited copy* if OK was pressed, otherwise `nil`.
 4.  **Browser (`PersonBrowser`):** The main `SpPresenter`.
     *   `initializePresenters` creates the list (`SpListPresenter`) and buttons (`SpButtonPresenter`).
