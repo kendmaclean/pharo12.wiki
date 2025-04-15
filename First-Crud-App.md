@@ -1,4 +1,10 @@
-Okay, let's create a simple CRUD (Create, Read, Update, Delete) application example using Pharo Smalltalk and the Spec2 UI framework.
+DRAFT April 14, 2024
+
+Note: Pharo is continuously evolving - therefore make sure you use a Pharo 12 image with this example.
+
+
+
+Okay, let's create a simple CRUD (Create, Read, Update, Delete) application example using Pharo 12 and the Spec2 UI framework.
 
 We'll create an application to manage a list of simple "Person" objects, each having a `name` and an `age`.
 
@@ -7,8 +13,8 @@ We'll create an application to manage a list of simple "Person" objects, each ha
 First, define the object we want to manage.
 
 ```smalltalk
-Object subclass: #Person
-    instanceVariableNames: 'name age'
+SpPresenter << #Person
+    slots: { #name . #age };
     classVariableNames: ''
     package: 'SpecCRUD-Example-Model'
 ```
@@ -49,14 +55,22 @@ Person >> printOn: aStream
 
 We need a place to store our `Person` objects. For simplicity, we'll use an in-memory repository implemented as a Singleton.
 
+Instance side:
 ```smalltalk
-Object subclass: #PersonRepository
-    instanceVariableNames: 'persons'
-    classVariableNames: 'SoleInstance'
+Object << #PersonRepository
+    slots: { #persons };
     package: 'SpecCRUD-Example-Model'
 ```
 
+Class side:
+```smalltalk
+Object class << PersonRepository class
+	slots: { #SoleInstance }
+```
+
 Implement the Singleton pattern and CRUD methods:
+
+Class side:
 
 ```smalltalk
 PersonRepository class >> initialize
@@ -70,7 +84,11 @@ PersonRepository class >> current
 PersonRepository class >> reset
     "Reset the repository (useful for testing)"
     SoleInstance := nil
+```
 
+Instance side:
+
+```smalltalk
 PersonRepository >> initialize
     "Initialize the instance with an empty collection"
     super initialize.
@@ -96,9 +114,6 @@ PersonRepository >> updatePerson: oldPerson with: newPersonData
     personToUpdate := persons detect: [ :p | p == oldPerson ] ifNone: [ ^ self ]. "Find the exact instance"
     personToUpdate name: newPersonData name.
     personToUpdate age: newPersonData age.
-
-"Initialize the class"
-PersonRepository initialize.
 ```
 
 **3. The Editor Dialog (`PersonEditor`)**
@@ -106,14 +121,14 @@ PersonRepository initialize.
 This dialog will be used for both creating and editing `Person` objects.
 
 ```smalltalk
-SpDialogPresenter subclass: #PersonEditor
-    instanceVariableNames: 'person nameInput ageInput okButton cancelButton'
-    classVariableNames: ''
+SpDialogPresenter << #PersonEditor
+    slots: { #person . #nameInput . #ageInput . #okButton . #cancelButton . #title };
     package: 'SpecCRUD-Example-UI'
 ```
 
 Implement the UI layout and logic:
 
+Class side:
 ```smalltalk
 PersonEditor class >> openModalFor: aPerson title: aString
     "Open the editor modally.
@@ -127,8 +142,11 @@ PersonEditor class >> openModalFor: aPerson title: aString
 
     result := instance openModal. "Blocks until closed"
 
-    ^ result ifTrue: [ instance person ] ifFalse: [ nil ] "Return the person only if accepted"
+    ^ result ifNotNil: [ instance person ] ifNil: [ nil ]  "Return the person only if accepted"
+```
 
+Instance side:
+```smalltalk
 PersonEditor >> defaultLayout
     "Define the layout: labels and inputs vertically, buttons horizontally at the bottom"
     ^ SpBoxLayout newVertical
@@ -187,10 +205,10 @@ PersonEditor >> ok
     age := ageInput number.
 
     (name isEmpty) ifTrue: [
-        ^ SpUIManager default warn: 'Name cannot be empty.' title: 'Validation Error'.
+        ^ UIManager default inform: 'Name cannot be empty.'.
     ].
     (age isNil or: [ age < 0 ]) ifTrue: [
-         ^ SpUIManager default warn: 'Please enter a valid non-negative age.' title: 'Validation Error'.
+         ^ UIManager default inform: 'Please enter a valid non-negative age.'.
     ].
 
     "Update the person object"
@@ -202,7 +220,7 @@ PersonEditor >> ok
 
 PersonEditor >> cancel
     "Called when Cancel button is pressed"
-    self reject
+    super cancel
 ```
 
 **4. The Main Browser (`PersonBrowser`)**
@@ -210,20 +228,23 @@ PersonEditor >> cancel
 This is the main window showing the list and CRUD buttons.
 
 ```smalltalk
-SpPresenter subclass: #PersonBrowser
-    instanceVariableNames: 'listPresenter addButton editButton deleteButton selectedPerson'
-    classVariableNames: ''
+SpPresenter << #PersonBrowser
+    slots: { #listPresenter . #addButton . #editButton . #deleteButton . #selectedPerson };
     package: 'SpecCRUD-Example-UI'
 ```
 
 Implement the main UI:
 
+Class side:
 ```smalltalk
 PersonBrowser class >> open
     "Convenience method to open the browser"
     <script>
-    ^ self new openWithSpec
+    ^ self new open
+```
 
+Instance side:
+```smalltalk
 PersonBrowser >> defaultLayout
     "List on top, buttons below"
     ^ SpBoxLayout newVertical
@@ -322,6 +343,7 @@ PersonBrowser >> deletePerson
             selectedPerson := nil. "Clear selection reference"
             self updatePersonList "Refresh the list"
         ]
+        ifFalse: [ ^ nil ]
 ```
 
 **How to Use:**
