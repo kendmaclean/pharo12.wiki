@@ -259,7 +259,7 @@ PersonBrowser >> defaultLayout
 PersonBrowser >> initializePresenters
     "Create and configure the UI components"
     listPresenter := self newList.
-    listPresenter displayBlock: [ :item | item displayString ]. "How to show persons in the list"
+    listPresenter display: [ :item | item displayString ]. "How to show persons in the list"
     listPresenter whenSelectionChangedDo: [ :selection | self updateSelection: selection ].
 
     addButton := self newButton
