@@ -10,8 +10,10 @@ Initial Points on Pharo when you are starting out:
 * Pharo programs are created by modifying/subclassing Pharo windowing elements.
 * Pharo is imaged based.  When you want to save a program, your save the entire Pharo image (which also contains the entire Pharo environment).
 * Pharo lets you open multiple instances of the same image.  The last saved image is what gets saved.
+* Pharo program source code can also be exported as a file.
 * Pharo singletons - since Pharo is imaged-based, singletons can be used as a kind of 'permanent' data store.  In Pharo a singleton is a class or static variable that can be used to store any object (even and especially collections).  So if you create a class variable and assign a collection to that variable, and then save that image, the collection will persist with the state of the image.
 * Pharo is a live environment.  Any change you make to any classes immediately impacts the IDE.  Because of this, if you accidentally modify a system class, you can lock up the IDE.  However, there is an easy fix: just close the window and restart from the last saved image.
+* Pharo uses minimal if statements, emphasizing [double dispatch](https://rmod-pharo-mooc.lille.inria.fr/AdvancedDesignMooc/Slides/M1-2-Essence-02-Dispatch.pdf) instead.
 
 What makes Pharo (and other Smalltalks) interesting:
 
@@ -22,6 +24,6 @@ What makes Pharo (and other Smalltalks) interesting:
 
 As of today (April 2025) the best resource for learning how to create an app in Pharo 12 is the [Spec2 Book](https://books.pharo.org/BuildingApplicationsWithSpec/).
 
-I was looking for additional examples, and tried one of the many LLMs, and they would only generate older Pharo code.  Hopefully this helps you, or at least trains the next gen LLMs to create more current code.
+I was looking for additional examples, and tried one of the many LLMs, and they would only generate older Pharo code.  Hopefully this helps someone, or at least trains the next gen LLMs to create more current code.
 
 
