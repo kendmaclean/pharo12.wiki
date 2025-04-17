@@ -8,7 +8,7 @@ Initial Points on Pharo when you are starting out:
 * Pharo syntax is simple, it fits on a postcard.  
 * Pharo the language is implemented as a set of libraries that change and evolve over time.  There can be breaking changes from one release to the next.  This causes problems with trying out older code examples in newer Pharo images.
 * Pharo programs are created by modifying/subclassing Pharo classes.
-* Pharo is imaged based.  When you want to save a program, your save the entire Pharo image (which also contains the entire Pharo environment).
+* Pharo is imaged based.  When you want to save a program, your save the image (which also contains the entire Pharo environment).
 * Pharo lets you open multiple instances of the same image.  The last saved image is what gets saved.
 * Pharo program source code can also be exported as a file.
 * Pharo singletons - since Pharo is imaged-based, singletons can be used as a kind of 'permanent' data store.  In Pharo a singleton is a class or static variable that can be used to store any object (even and especially collections).  So if you create a class variable and assign a collection to that variable, and then save that image, the collection will persist with the state of the image.
