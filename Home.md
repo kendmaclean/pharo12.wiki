@@ -13,7 +13,7 @@ Initial Points on Pharo when you are starting out:
 * Pharo program source code can also be exported as a file.
 * Pharo singletons - since Pharo is imaged-based, singletons can be used as a kind of 'permanent' data store.  In Pharo a singleton is a class or static variable that can be used to store any object (even and especially collections).  So if you create a class variable and assign a collection to that variable, and then save that image, the collection will persist with the state of the image.
 * Pharo is a live environment.  Any change you make to any classes immediately impacts the IDE.  Because of this, if you accidentally modify a system class, you can lock up the IDE.  However, there is an easy fix: just close the window and restart from the last saved image.
-* Pharo uses minimal if statements, emphasizing [double dispatch](https://rmod-pharo-mooc.lille.inria.fr/AdvancedDesignMooc/Slides/M1-2-Essence-02-Dispatch.pdf) instead.
+* Pharo for method calls, Pharo emphasizes [double dispatch](https://rmod-pharo-mooc.lille.inria.fr/AdvancedDesignMooc/Slides/M1-2-Essence-02-Dispatch.pdf) over 'if' statements.
 
 What makes Pharo (and other Smalltalks) interesting:
 
