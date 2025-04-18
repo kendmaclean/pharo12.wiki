@@ -1,5 +1,3 @@
-DRAFT April 14, 2024
-
 Note: Pharo is continuously evolving - therefore make sure you use a Pharo 12 image with this example.
 
 (Created with the help of Google AI Studio)
