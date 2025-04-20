@@ -18,7 +18,7 @@ Initial Points on Pharo when you are starting out:
 What makes Pharo (and other Smalltalks) interesting:
 
 * Lisp has [macros](https://wiki.c2.com/?LispMacro) which can be used to define language syntax extensions.  Pharo has much the same power, but without the need for macros.
-* Lisp lets you create DSL (Domain Specific Languages).  Pharo lets you create DSLs [as well.](https://lms.fun-mooc.fr/c4x/inria/41010/asset/Exo-DSL.pdf)
+* Lisp lets you create DSL (Domain Specific Languages).  Pharo lets you create DSLs [as well.](https://lms.fun-mooc.fr/c4x/inria/41010/asset/Exo-DSL.pdf) - within the limitations of message passing.
 
 
 ***
