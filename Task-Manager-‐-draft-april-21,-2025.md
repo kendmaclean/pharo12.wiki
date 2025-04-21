@@ -29,30 +29,27 @@ Add accessor methods, initialization, and a helper method:
 ```smalltalk
 "In class Task"
 
-accessing
-description
+Task >> description
     ^ description
 
-description: aString
+Task >> description: aString
     description := aString
 
-isComplete
+Task >> isComplete
     ^ isComplete ifNil: [ false ] "Default to false if not set"
 
-isComplete: aBoolean
+Task >> isComplete: aBoolean
     isComplete := aBoolean
 
-actions
-toggleComplete
+Task >> toggleComplete
     self isComplete: self isComplete not.
 
-initialize
+Task >> initialize
     super initialize.
     description := ''.
     isComplete := false.
 
-printing
-printOn: aStream
+Task >> printOn: aStream
     super printOn: aStream.
     aStream
         nextPut: $(;
