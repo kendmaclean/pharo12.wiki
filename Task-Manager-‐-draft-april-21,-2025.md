@@ -90,9 +90,7 @@ TaskRepository class >> uniqueInstance
     ^ uniqueInstance ifNil: [ uniqueInstance := self new ]
 
 ```
-
 Instance side:
-
 
 ```smalltalk
 TaskRepository >> addTask: aTask
@@ -123,90 +121,129 @@ TaskRepository >> tasks
 ```
 
 
-**Step 3: Create the Spec2 Application Model (`TaskManagerApp`)**
+**Step 3: Create the Spec Application (`TaskManagerApp`)**
 
 ```smalltalk
-SpPresenter subclass: #TaskManagerApp
-    instanceVariableNames: 'allTasks displayedTasks selectedTask taskList taskInputField addButton removeButton filterGroup filterAllRadio filterPendingRadio filterCompletedRadio currentFilter'
-    classVariableNames: ''
-    package: 'MyTaskManager'
+SpPresenter << #TaskManagerApp
+	slots: {
+			 #displayedTasks .
+			 #selectedTask .
+			 #taskList .
+			 #taskInputField .
+			 #addButton .
+			 #removeButton .
+			 #filterAllRadio .
+			 #filterPendingRadio .
+			 #filterCompletedRadio .
+			 #currentFilter };
+	package: 'MyTaskManager'
 ```
 
-**Step 3: Initialize Widgets and Layout**
+Class side:
+
+```smalltalk
+ TaskManagerApp class >> open
+    <example>
+    | inst |
+    inst := self new.
+    inst open title: 'Simple Task Manager'. "Set a window title"
+    ^ inst
+
+```
+
+Instance side:
 
 ```smalltalk
 "In class TaskManagerApp"
+TaskManagerApp >> addTask
+    | description newTask |
+    description := taskInputField text trimBoth.
+    description ifEmpty: [ ^ self ]. "Do nothing if input is empty"
+    
+    newTask := Task description: description.
+    self taskRepository addTask: newTask.
+    
+    taskInputField text: ''. "Clear input"
+    taskInputField takeKeyboardFocus.
+    
+    self applyFilter. "Re-apply filter to show the new task"
 
-initializeWidgets
-    "Initialize data collections"
-    allTasks := OrderedCollection new.
-    displayedTasks := OrderedCollection new.
-    currentFilter := #all. "Initial filter state"
+TaskManagerApp >> applyFilter
+    | previouslySelected allTasks |
+    previouslySelected := selectedTask. "Remember selection"
+    selectedTask := nil.
+    removeButton disable.
 
-    "Task List (Table)"
-    taskList := self newTable.
-    taskList
-        addColumn: (SpCheckBoxTableColumn title: 'Done' evaluated: [ :task | task isComplete ] onActivation: [ :task | self toggleTaskStatus: task ]);
-        addColumn: (SpStringTableColumn title: 'Description' evaluated: [ :task | task description ]).
-    taskList items: displayedTasks. "Initially empty, will be populated"
+    "Get tasks from repository"
+    allTasks := self taskRepository tasks.
+   
+    displayedTasks removeAll.
+    allTasks do: [ :task |
+        	| shouldInclude all pending completed |
+			all := (currentFilter == #all).
+			pending := ( currentFilter == #pending and:  task isComplete not ).
+			completed := ( currentFilter == #completed and:  task isComplete ).
+		
+       	shouldInclude := all
+            or: [ pending 
+            or: completed ].
+            
+       	shouldInclude ifTrue: [ 
+            displayedTasks add: task ].
+    ].
+    
+    taskList items: displayedTasks.
+    
+    "Try to restore selection if the item is still visible"
+    (displayedTasks includes: previouslySelected) ifTrue: [
+        taskList selectItem: previouslySelected.
+    ].
 
-    "Input Field"
-    taskInputField := self newTextInput
-        placeholder: 'Enter new task description';
-        ghostText: 'Enter new task description'. "Alternative for older Spec versions"
+TaskManagerApp >> connectPresenters
+    "Connect List Selection"
+    taskList whenSelectionChangedDo: [ :selection | 
+        self onTaskSelection: selection ].
+    
+    "Connect Filter Changes"
+    filterAllRadio  whenActivatedDo: [ 
+		currentFilter := #all.
+		self applyFilter ].
+    filterPendingRadio  whenActivatedDo: [ 
+		currentFilter := #pending.
+		self applyFilter ].
+    filterCompletedRadio whenActivatedDo: [ 
+		currentFilter := #completed.
+		self applyFilter ].
+    
+    "Connect Input Field Submission (Enter key)"
+    taskInputField whenSubmitDo: [ :text | 
+        self addTask ].
 
-    "Buttons"
-    addButton := self newButton
-        label: 'Add Task';
-        icon: (self iconNamed: #smallAdd);
-        action: [ self addTask ].
-
-    removeButton := self newButton
-        label: 'Remove Task';
-        icon: (self iconNamed: #smallDelete);
-        action: [ self removeSelectedTask ];
-        disable. "Initially disabled"
-
-    "Filter Radio Buttons"
-    filterGroup := SpRadioGroupPresenter new.
-    filterAllRadio := self newRadioButton label: 'All'.
-    filterPendingRadio := self newRadioButton label: 'Pending'.
-    filterCompletedRadio := self newRadioButton label: 'Completed'.
-
-    filterGroup
-        addRadioButton: filterAllRadio;
-        addRadioButton: filterPendingRadio;
-        addRadioButton: filterCompletedRadio.
-
-    filterGroup selectRadioButton: filterAllRadio. "Default selection"
-
-
-defaultLayout
-    | inputLayout buttonLayout filterLayout |
-
+TaskManagerApp >> defaultLayout
+    | filterLayout inputLayout buttonLayout |
+    
     filterLayout := SpBoxLayout newHorizontal
         add: filterAllRadio;
         add: filterPendingRadio;
         add: filterCompletedRadio;
         spacing: 10;
         yourself.
-
+    
     inputLayout := SpBoxLayout newHorizontal
-        add: taskInputField expand: true;
-        add: addButton expand: false;
+        add: taskInputField expand: true fill: true padding: 0;
+        add: addButton expand: false fill: false padding: 0;
         spacing: 5;
         yourself.
-
+    
     buttonLayout := SpBoxLayout newHorizontal
-        addStretch; "Push button to the right"
-        add: removeButton;
+        addLast: removeButton expand: false;
         yourself.
-
+    
     ^ SpBoxLayout newVertical
-        add: filterLayout expand: false;
-        add: taskList expand: true;
-        add: inputLayout expand: false;
-        add: buttonLayout expand: false;
+        add: filterLayout height: self class toolbarHeight;
+        add: taskList expand: true fill: true padding: 0;
+        add: inputLayout height: self class inputTextHeight;
+        add: buttonLayout height: self class buttonHeight;
         spacing: 5;
         yourself
 ```
