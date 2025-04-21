@@ -318,8 +318,8 @@ TaskManagerApp >> taskRepository
     "Access the task repository singleton"
     ^ TaskRepository default
 
-TaskManagerApp >> title
-    ^ 'Simple Task Manager'
+TaskManagerApp >> initializeWindow: aWindowPresenter
+	aWindowPresenter title: 'Simple Task Manager'
 
 TaskManagerApp >> toggleTaskStatus: aTask
     aTask ifNil: [ ^ self ].
