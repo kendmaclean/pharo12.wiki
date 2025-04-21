@@ -334,11 +334,6 @@ TaskManagerApp >> toggleTaskStatus: aTask
 
 **Step 6: How to Run**
 
-1.  **Create the Package:** Open the System Browser. Right-click in the package list and choose "Add package...". Name it `MyTaskManager`.
-2.  **Create the `Task` Class:** Select the `MyTaskManager` package. Paste the code for the `Task` class (definition, accessors, `toggleComplete`, `initialize`, `printOn:`, class-side creator). Right-click and "Accept" (Ctrl+S).
-3.  **Create the `TaskManagerApp` Class:** Select the `MyTaskManager` package again. Paste the code for the `TaskManagerApp` class definition. Accept (Ctrl+S).
-4.  **Add Methods to `TaskManagerApp`:** Paste the code for `initializeWidgets`, `defaultLayout`, `initializePresenter`, `loadSampleData`, `onTaskSelected:`, `filterChanged`, `applyFilter`, `addTask`, `toggleTaskStatus:`, and `removeSelectedTask` into the code pane while `TaskManagerApp` is selected. Accept (Ctrl+S) each one or accept all at once.
-5.  **Add Class-Side Methods:** Select `TaskManagerApp class` (toggle the "Class" button). Paste the code for `defaultSpec` and `open`. Accept (Ctrl+S).
-6.  **Run:** Open a Playground (Ctrl+O Ctrl+W). Type `TaskManagerApp open` and "Do it" (Ctrl+D).
+  **Run:** Open a Playground. Type `TaskManagerApp open` and "Do it" (Ctrl+D).
 
 You should now have a working Task Manager application!
