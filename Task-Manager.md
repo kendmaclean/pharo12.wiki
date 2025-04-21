@@ -7,13 +7,21 @@ This app will allow users to:
 4.  Filter tasks (All, Pending, Completed).
 5.  Remove tasks.
 
-**Step 1: Define the Data Model (`Task` class)**
+**Step 1: Define the Data Model (Task)**
 
 ```smalltalk
-Object subclass: #Task
-    instanceVariableNames: 'description isComplete'
-    classVariableNames: ''
-    package: 'MyTaskManager'
+Object << #Task
+	slots: { #description . #isComplete };
+	package: 'MyTaskManager'
+```
+
+Class-side convenience creator
+
+```smalltalk
+Task class >> description: aString
+    ^ self new
+        description: aString;
+        yourself
 ```
 
 Add accessor methods, initialization, and a helper method:
@@ -51,15 +59,71 @@ printOn: aStream
         nextPutAll: self description;
         nextPutAll: (self isComplete ifTrue: [' - Done'] ifFalse: [' - Pending']);
         nextPut: $)
-
-"Class-side convenience creator"
-Task class >> description: aString
-    ^ self new
-        description: aString;
-        yourself
 ```
 
-**Step 2: Create the Spec2 Application Model (`TaskManagerApp`)**
+**Step 2: The Repository (TaskRepository)**
+
+Instance side:
+
+```smalltalk
+Object << #TaskRepository
+	slots: { #tasks };
+	package: 'MyTaskManager'
+```
+
+Class side:
+
+```smalltalk
+Object class << TaskRepository class
+	slots: { #uniqueInstance }
+
+TaskRepository class >> default
+    "Return the singleton instance"
+    ^ self uniqueInstance
+
+TaskRepository class >> reset
+    "Reset the singleton instance - useful for testing"
+    uniqueInstance := nil
+
+TaskRepository class >> uniqueInstance
+    "Lazy initialization of the singleton instance"
+    ^ uniqueInstance ifNil: [ uniqueInstance := self new ]
+
+```
+
+Instance side:
+
+
+```smalltalk
+TaskRepository >> addTask: aTask
+    tasks add: aTask.
+    ^ aTask
+
+
+TaskRepository >> initialize
+    super initialize.
+    tasks := OrderedCollection new.
+    self loadSampleData.
+
+TaskRepository >> loadSampleData
+    "Only load sample data if repository is empty"
+    tasks ifNotEmpty: [ ^ self ].
+    
+    self addTask: (Task description: 'Learn Pharo').
+    self addTask: (Task description: 'Build Spec2 App').
+    (tasks at: 2) isComplete: true.
+    self addTask: (Task description: 'Drink Coffee').
+
+TaskRepository >> removeTask: aTask
+    tasks remove: aTask ifAbsent: [ ].
+    ^ aTask
+
+TaskRepository >> tasks
+	^ tasks
+```
+
+
+**Step 3: Create the Spec2 Application Model (`TaskManagerApp`)**
 
 ```smalltalk
 SpPresenter subclass: #TaskManagerApp
