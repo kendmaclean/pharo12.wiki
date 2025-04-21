@@ -97,7 +97,6 @@ TaskRepository >> addTask: aTask
     tasks add: aTask.
     ^ aTask
 
-
 TaskRepository >> initialize
     super initialize.
     tasks := OrderedCollection new.
@@ -119,7 +118,6 @@ TaskRepository >> removeTask: aTask
 TaskRepository >> tasks
 	^ tasks
 ```
-
 
 **Step 3: Create the Spec Application (`TaskManagerApp`)**
 
@@ -246,134 +244,96 @@ TaskManagerApp >> defaultLayout
         add: buttonLayout height: self class buttonHeight;
         spacing: 5;
         yourself
-```
 
-*Self-Correction:* Using `SpCheckBoxTableColumn` is much better for the "Done" status than just displaying text. It allows direct interaction. The `onActivation:` block handles the click.
-
-**Step 4: Implement Application Logic and State Management**
-
-```smalltalk
-"In class TaskManagerApp"
-
-initializePresenter
-    super initializePresenter.
-
-    "Load sample data (optional)"
-    self loadSampleData.
-    self applyFilter. "Apply initial filter to populate displayedTasks and the list"
-
-    "Connect List Selection"
-    taskList whenSelectionChangedDo: [ :selection | self onTaskSelected: selection ].
-
-    "Connect Filter Changes"
-    filterGroup whenSelectedRadioButtonChangedDo: [ self filterChanged ].
-
-    "Connect Input Field Submission (Enter key)"
-    taskInputField whenSubmitDo: [ :presenter | self addTask ].
-
-
-loadSampleData
-    allTasks add: (Task description: 'Learn Pharo').
-    allTasks add: (Task description: 'Build Spec2 App' isComplete: true).
-    allTasks add: (Task description: 'Drink Coffee').
-
-
-onTaskSelected: aSelectionPresenter
-    selectedTask := aSelectionPresenter selectedItem.
-    selectedTask ifNotNil: [
-        removeButton enable.
-    ] ifNil: [
-        removeButton disable.
-    ].
-
-filterChanged
-    | selectedRadio |
-    selectedRadio := filterGroup selectedRadioButton.
-    selectedRadio == filterAllRadio ifTrue: [ currentFilter := #all ].
-    selectedRadio == filterPendingRadio ifTrue: [ currentFilter := #pending ].
-    selectedRadio == filterCompletedRadio ifTrue: [ currentFilter := #completed ].
+TaskManagerApp >> initialize
+    super initialize.
+    
+    "Initialize filtered task collection"
+    displayedTasks := OrderedCollection new.
+    currentFilter := #all. "Initial filter state"
 
     self applyFilter.
 
-applyFilter
-    | previouslySelected |
-    previouslySelected := selectedTask. "Remember selection"
-    selectedTask := nil. "Reset selection before filtering"
-    removeButton disable.
 
-    displayedTasks removeAll.
-    allTasks do: [ :task |
-        | include |
-        include := currentFilter == #all
-            or: [ currentFilter == #pending and: task isComplete not ]
-            or: [ currentFilter == #completed and: task isComplete ].
-        include ifTrue: [ displayedTasks add: task ].
-    ].
-    taskList items: displayedTasks.
+TaskManagerApp >> initializePresenters
+    "Task List (Table)"
+    taskList := self newTable.
+    taskList
+        addColumn: ((SpCheckBoxTableColumn 
+            title: 'Done' 
+            evaluated: [ :task | task isComplete ]) 
+                onActivation: [ :task | self toggleTaskStatus: task ];
+                onDeactivation: [ :task | self toggleTaskStatus: task ];
+                yourself);
+        addColumn: (SpStringTableColumn 
+            title: 'Description' 
+            evaluated: [ :task | task description ]).
+    
+    "Input Field"
+    taskInputField := self newTextInput
+        placeholder: 'Enter new task description';
+        yourself.
+    
+    "Buttons"
+    addButton := self newButton
+        label: 'Add Task';
+        icon: (self iconNamed: #smallAdd);
+        action: [ self addTask ];
+        yourself.
+    
+    removeButton := self newButton
+        label: 'Remove Task';
+        icon: (self iconNamed: #smallDelete);
+        action: [ self removeSelectedTask ];
+        disable;
+        yourself.
+    
+    "Filter Radio Buttons"
+    filterAllRadio := self newRadioButton label: 'All'.
+    filterPendingRadio := self newRadioButton label: 'Pending'.
+    filterCompletedRadio := self newRadioButton label: 'Completed'.
 
-    "Try to restore selection if the item is still visible"
-    (displayedTasks includes: previouslySelected) ifTrue: [
-        taskList selectItem: previouslySelected.
-        "Selection change handler will re-enable button if needed"
-    ].
+	 filterAllRadio associatedRadioButtons: { filterPendingRadio. filterCompletedRadio }.
+	 
+	 filterAllRadio state: true. "Set the default selection "
 
+TaskManagerApp >> onTaskSelection: aSelectionMode
+	"enable remove button when a task is selected"
+    selectedTask := aSelectionMode selectedItem.
+    selectedTask 
+        ifNil: [ removeButton disable ]
+        ifNotNil: [ removeButton enable ].
 
-addTask
-    | desc newTask |
-    desc := taskInputField text trimBoth.
-    desc ifEmpty: [ ^ self ]. "Do nothing if input is empty"
-
-    newTask := Task description: desc.
-    allTasks add: newTask.
-
-    taskInputField text: ''. "Clear input"
-    taskInputField requestFocus.
-
-    self applyFilter. "Re-apply filter to show the new task if it matches"
-
-
-toggleTaskStatus: aTask
-    "This is called directly by the checkbox column's activation block"
-    aTask ifNil: [ ^ self ].
-    aTask toggleComplete.
-
-    "Refresh the list to show the change AND potentially re-filter"
-    self applyFilter.
-    "Note: applyFilter handles updating the list view"
-    "Alternative (if filter doesn't change): taskList refreshItem: aTask."
-
-
-removeSelectedTask
+TaskManagerApp >> removeSelectedTask
+    | confirmMessage |
     selectedTask ifNil: [ ^ self ].
-
-    (self confirm: 'Remove task "' , selectedTask description , '"?') ifFalse: [ ^ self ].
-
-    allTasks remove: selectedTask ifAbsent: [].
-    "selectedTask is now invalid"
+    
+    confirmMessage := 'Remove task "', selectedTask description, '"?'.
+    (self confirm: confirmMessage) ifFalse: [ ^ self ].
+    
+    self taskRepository removeTask: selectedTask.
     selectedTask := nil.
     removeButton disable.
-
+    
     self applyFilter. "Update the list"
+
+TaskManagerApp >> taskRepository
+    "Access the task repository singleton"
+    ^ TaskRepository default
+
+TaskManagerApp >> title
+    ^ 'Simple Task Manager'
+
+TaskManagerApp >> toggleTaskStatus: aTask
+    aTask ifNil: [ ^ self ].
+    aTask toggleComplete.
+    
+    "Re-apply filter as task might need to be hidden/shown"
+    self applyFilter.
+
 ```
 
-*Self-Correction:* The `toggleTaskStatus:` method needs to call `applyFilter` because changing a task's status might make it appear or disappear depending on the current filter. Simply refreshing the item (`refreshItem:`) isn't sufficient if the filter criteria change its visibility. Also, added logic to try and restore selection after filtering.
 
-**Step 5: Add Class-Side Method to Open the App**
-
-```smalltalk
-"In class TaskManagerApp class"
-
-defaultSpec
-    <spec>
-    ^ super defaultSpec
-
-open
-    <example>
-    | inst |
-    inst := self new.
-    inst openWithSpec title: 'Simple Task Manager'. "Set a window title"
-    ^ inst
-```
 
 **Step 6: How to Run**
 
