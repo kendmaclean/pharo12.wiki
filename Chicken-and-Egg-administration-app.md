@@ -1,3 +1,5 @@
+Draft as of April 22, 2025
+
 Okay, let's build this Chicken and Egg administration app using Pharo 12 and Spec2.
 
 **1. Define the `Chicken` Class**
