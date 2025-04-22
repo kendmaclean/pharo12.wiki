@@ -1,13 +1,10 @@
 Okay, let's build this Chicken and Egg administration app using Pharo 12 and Spec2.
 
-First, we need the domain model class, `Chicken`. We'll adjust the declaration slightly from your example to fit standard Pharo conventions (using `InstanceVariableNames` instead of `slots` for simple instance variables, although `slots` is valid in newer Pharo versions for more complex definitions).
-
 **1. Define the `Chicken` Class**
 
 ```smalltalk
-Object subclass: #Chicken
-	instanceVariableNames: 'name eggCount'
-	classVariableNames: ''
+Object << #Chicken
+	slots: { #name . #eggCount };
 	package: 'MyChickenFarm'
 ```
 
