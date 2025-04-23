@@ -1,5 +1,3 @@
-Draft as of April 22, 2025
-
 Okay, let's build this Chicken and Egg app managing chickens and tracking the one with the most eggs using Pharo 12 and Spec2.
 
 **1. Define the Data Model (Chicken)**
