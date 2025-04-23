@@ -75,14 +75,78 @@ named: aString
 		yourself
 ```
 
-**3. Create the Spec2 Application Presenter**
+**3. The Repository (ChickenRepository)
+
+Instance side:
+
+```smalltalk
+Object << #ChickenRepository
+	slots: { #chickens };
+	package: 'MyChickenFarm'
+```
+
+Class side:
+
+Class definition
+```smalltalk
+Object class << ChickenRepository class
+	slots: { #UniqueInstance }
+```
+
+Class methods
+```smalltalk
+ChickenRepository class >> initialize
+    "Initialize the unique instance when the class is loaded"
+    self reset
+
+ChickenRepository class >> reset
+    "Reset the unique instance"
+    UniqueInstance := nil
+
+ChickenRepository class >> uniqueInstance
+    "Return the unique instance of this class"
+    UniqueInstance ifNil: [UniqueInstance := self new].
+    ^ UniqueInstance
+```
+Instance methods
+```smalltalk
+ChickenRepository >> addChicken: aChicken
+    chickens add: aChicken.
+    ^ aChicken
+
+ChickenRepository >> addTestData
+    "Add some sample chickens for testing if repository is empty"
+    chickens isEmpty ifTrue: [
+        chickens 
+            add: (Chicken named: 'Henrietta');
+            add: (Chicken named: 'Clucky');
+            add: (Chicken named: 'Pecky')
+    ]
+
+ChickenRepository >> chickens
+    ^ chickens
+
+ChickenRepository >> initialize
+    super initialize.
+    chickens := OrderedCollection new.
+    self addTestData
+
+ChickenRepository >> topChicken
+    "Finds the chicken with the most eggs. Returns nil if no chickens."
+    chickens isEmpty ifTrue: [^ nil].
+    
+    ^ chickens detectMax: [:chicken | chicken eggCount]
+
+```
+
+
+**4. Create the Spec2 Application Presenter**
 
 Now, let's build the UI using Spec2. Create a new class for our application presenter.
 
 ```smalltalk
-SpPresenter subclass: #ChickenAdminApp
-	instanceVariableNames: 'chickens chickenList nameInput addButton layEggButton topChickenLabel selectedChicken'
-	classVariableNames: ''
+SpPresenter << #ChickenAdminApp
+	slots: { #chickens . #chickenList . #nameInput . #addButton . #layEggButton . #topChickenLabel . #selectedChicken };
 	package: 'MyChickenFarm'
 ```
 
@@ -105,146 +169,139 @@ Add the following methods to `ChickenAdminApp` (instance side):
 *   **Initialization:**
 
 ```smalltalk
-initialize
-	super initialize.
-	chickens := ObservableList new.
-	selectedChicken := nil.
-	"Optionally add some starting data"
-	self addTestData.
+ChickenAdminApp >> initialize
+    | repository |
+    repository := ChickenRepository uniqueInstance. "repository needs to be assigned before call to initializePresenters"
+    chickens := repository chickens.
+    super initialize.
 ```
 
+Class methods
+
 ```smalltalk
-addTestData
-	"Add some sample chickens for easier testing"
-	chickens add: (Chicken named: 'Henrietta').
-	chickens add: (Chicken named: 'Clucky').
-	chickens add: (Chicken named: 'Pecky').
+ChickenAdminApp >> open
+    <script>
+    ^ self new open
+
+ChickenAdminApp >> resetRepository
+    <script>
+    ChickenRepository reset.
+    self inform: 'Repository has been reset.'
+
 ```
 
 *   **Defining Presenters (Core Spec2 setup):**
 
 ```smalltalk
-initializePresenters
-	chickenList := self newList.
-	nameInput := self newTextInput.
-	addButton := self newButton.
-	layEggButton := self newButton.
-	topChickenLabel := self newLabel.
-
-	chickenList
-		items: chickens;
-		display: [ :chicken | chicken name , ' (' , chicken eggCount asString , ' eggs)' ];
-		whenSelectionChangedDo: [ :selection |
-			selectedChicken := selection selectedItem.
-			self updateLayEggButtonState ].
-
-	nameInput placeholder: 'New chicken name'.
-
-	addButton
-		label: 'Add Chicken';
-		icon: (self iconNamed: #add);
-		action: [ self addChicken ].
-
-	layEggButton
-		label: 'Lay Egg';
-		icon: (self iconNamed: #glamorousAdd); "Just an example icon"
-		action: [ self layEggForSelected ];
-		disable. "Start disabled"
-
-	topChickenLabel label: 'Top Chicken: (none yet)'.
-
-	self updateTopChickenLabel. "Set initial label state"
+ChickenAdminApp >> initializePresenters
+    chickenList := self newList.
+    nameInput := self newTextInput.
+    addButton := self newButton.
+    layEggButton := self newButton.
+    topChickenLabel := self newLabel.
+    
+    chickenList
+        items: chickens;
+        display: [:chicken | chicken name, ' (', chicken eggCount asString, ' eggs)'];
+        whenSelectionChangedDo: [:selection | 
+            selectedChicken := selection selectedItem.
+            self updateLayEggButtonState].
+            
+    nameInput placeholder: 'New chicken name'.
+    
+    addButton
+        label: 'Add Chicken';
+        icon: (self iconNamed: #add);
+        action: [self addChicken].
+        
+    layEggButton
+        label: 'Lay Egg';
+        icon: (self iconNamed: #glamorousAdd);
+        action: [self layEggForSelected];
+        disable.
+        
+    topChickenLabel label: 'Top Chicken: (none yet)'.
+    
+    self updateTopChickenLabel
 ```
 
 *   **Defining Layout:**
 
 ```smalltalk
-defaultLayout
-	"Arrange the presenters vertically"
-	^ SpBoxLayout newVertical
-		add: (SpBoxLayout newHorizontal
-				add: nameInput expand: true;
-				add: addButton expand: false;
-				yourself)
-			expand: false;
-		add: chickenList expand: true;
-		add: layEggButton expand: false;
-		add: topChickenLabel expand: false;
-		yourself
+ChickenAdminApp >> defaultLayout
+    "Arrange the presenters vertically"
+    ^ SpBoxLayout newVertical
+        add: (SpBoxLayout newHorizontal
+                add: nameInput expand: true;
+                add: addButton expand: false)
+            expand: false;
+        add: chickenList expand: true;
+        add: layEggButton expand: false;
+        add: topChickenLabel expand: false;
+        yourself
 ```
 
 *   **Action Methods (Called by Buttons/Events):**
 
 ```smalltalk
-addChicken
-	| chickenName |
-	chickenName := nameInput text asString trimBoth.
-	chickenName isEmpty ifTrue: [ ^ self ]. "Do nothing if name is empty"
+ChickenAdminApp >> addChicken
+    | chickenName newChicken |
+    chickenName := nameInput text asString trimBoth.
+    chickenName isEmpty ifTrue: [^ self].
+    
+    newChicken := Chicken named: chickenName.
+    "repository addChicken: newChicken."
+    chickens add: newChicken.
+    chickenList refresh.
 
-	chickens add: (Chicken named: chickenName).
-	nameInput text: ''. "Clear the input field"
-	self updateTopChickenLabel. "Check if the new chicken is the top one"
+    nameInput text: ''.
+    self updateTopChickenLabel
 ```
 
 ```smalltalk
-layEggForSelected
-	selectedChicken ifNil: [ ^ self ]. "Shouldn't happen if button state is correct, but good practice"
-
-	selectedChicken layEgg.
-	chickenList refresh. "Crucial: Tell the list to update its display strings"
-	self updateTopChickenLabel. "Update the top chicken label as counts changed"
+ChickenAdminApp >> layEggForSelected
+    selectedChicken ifNil: [^ self].
+    
+    selectedChicken layEgg.
+    chickenList refresh.
+    self updateTopChickenLabel
 
 ```
 
 *   **UI Update Logic:**
 
 ```smalltalk
-updateLayEggButtonState
-	selectedChicken
-		ifNil: [ layEggButton disable ]
-		ifNotNil: [ layEggButton enable ].
+ChickenAdminApp >> updateLayEggButtonState
+    selectedChicken
+        ifNil: [layEggButton disable]
+        ifNotNil: [layEggButton enable]
 ```
 
 ```smalltalk
-updateTopChickenLabel
-	| topChicken message |
-	topChicken := self findTopChicken.
-
-	message := topChicken
-		ifNil: [ 'Top Chicken: (none yet)' ]
-		ifNotNil: [ 'Top Chicken: ' , topChicken name , ' (' , topChicken eggCount asString , ' eggs)' ].
-
-	topChickenLabel label: message.
+ChickenAdminApp >> updateTopChickenLabel
+    | topChicken message |
+    topChicken := self findTopChicken.
+    
+    message := topChicken
+        ifNil: ['Top Chicken: (none yet)']
+        ifNotNil: ['Top Chicken: ', topChicken name, ' (', topChicken eggCount asString, ' eggs)'].
+        
+    topChickenLabel label: message
 ```
 
 *   **Helper Method:**
 
 ```smalltalk
-findTopChicken
-	"Finds the chicken with the most eggs. Returns nil if no chickens."
-	chickens isEmpty ifTrue: [ ^ nil ].
-
-	^ chickens detectMax: [ :chicken | chicken eggCount ].
-	"Alternative explicit loop if detectMax: is not obvious:"
-	"| maxEggs top |"
-	"maxEggs := -1."
-	"top := nil."
-	"chickens do: [ :chicken |"
-	"	chicken eggCount > maxEggs ifTrue: ["
-	"		maxEggs := chicken eggCount."
-	"		top := chicken."
-	"	]"
-	"]."
-	"^ top"
+ChickenAdminApp >> findTopChicken
+    "Finds the chicken with the most eggs. Returns nil if no chickens."
+    chickens isEmpty ifTrue: [^ nil].
+    
+    ^ chickens detectMax: [:chicken | chicken eggCount]
 ```
 
 *   **Class-Side Method to Open the App:** Add this to the *class side* of `ChickenAdminApp`.
 
-```smalltalk
-open
-	<script>
-	^ self new openWithSpec
-```
+
 
 **5. How to Use**
 
