@@ -2,7 +2,7 @@ Draft as of April 22, 2025
 
 Okay, let's build this Chicken and Egg administration app using Pharo 12 and Spec2.
 
-**1. Define the `Chicken` Class**
+**1. Define the Data Model (Chicken)**
 
 ```smalltalk
 Object << #Chicken
@@ -10,22 +10,22 @@ Object << #Chicken
 	package: 'MyChickenFarm'
 ```
 
-**Explanation:**
+*   **Convenience Class-Side Creation Method:** Add this to the *class side* of `Chicken` (toggle using the "Instance" / "Class" button in the browser).
 
-*   We create a class named `Chicken` inheriting from `Object`.
-*   `instanceVariableNames:` declares two instance variables:
-    *   `name`: To store the chicken's name (a String).
-    *   `eggCount`: To store the number of eggs laid (an Integer).
-*   `package: 'MyChickenFarm'` puts this class into a specific package. Create this package if it doesn't exist (System Browser -> Right-click -> New Package).
+```smalltalk
+Chicken class >> named: aString
+	"Create a new chicken with a given name."
+	^ self new
+		name: aString;
+		yourself
+```
 
 **2. Implement Methods for `Chicken`**
-
-Now, add the necessary methods to the `Chicken` class. Select the `Chicken` class in the System Browser and add these methods:
 
 *   **Initialization:**
 
 ```smalltalk
-initialize
+Chicken >> initialize
 	super initialize.
 	eggCount := 0.
 	name := 'Unnamed Chicken'.
@@ -34,20 +34,20 @@ initialize
 *   **Accessing:**
 
 ```smalltalk
-name
+Chicken >> name
 	^ name
 
-name: aString
+Chicken >> name: aString
 	name := aString
 
-eggCount
+Chicken >> eggCount
 	^ eggCount
 ```
 
 *   **Actions:**
 
 ```smalltalk
-layEgg
+Chicken >> layEgg
 	"Increment the egg count for this chicken."
 	eggCount := eggCount + 1.
 ```
@@ -55,7 +55,7 @@ layEgg
 *   **Displaying (Useful for debugging and lists):**
 
 ```smalltalk
-printOn: aStream
+Chicken >> printOn: aStream
 	super printOn: aStream.
 	aStream
 		nextPutAll: ' (';
@@ -65,17 +65,8 @@ printOn: aStream
 		nextPutAll: ' eggs)'
 ```
 
-*   **Convenience Class-Side Creation Method:** Add this to the *class side* of `Chicken` (toggle using the "Instance" / "Class" button in the browser).
 
-```smalltalk
-named: aString
-	"Create a new chicken with a given name."
-	^ self new
-		name: aString;
-		yourself
-```
-
-**3. The Repository (ChickenRepository)
+**2. The Repository (ChickenRepository)
 
 Instance side:
 
@@ -87,14 +78,10 @@ Object << #ChickenRepository
 
 Class side:
 
-Class definition
 ```smalltalk
 Object class << ChickenRepository class
 	slots: { #UniqueInstance }
-```
 
-Class methods
-```smalltalk
 ChickenRepository class >> initialize
     "Initialize the unique instance when the class is loaded"
     self reset
@@ -108,8 +95,15 @@ ChickenRepository class >> uniqueInstance
     UniqueInstance ifNil: [UniqueInstance := self new].
     ^ UniqueInstance
 ```
-Instance methods
+
+Instance side:
+
 ```smalltalk
+ChickenRepository >> initialize
+    super initialize.
+    chickens := OrderedCollection new.
+    self addTestData
+
 ChickenRepository >> addChicken: aChicken
     chickens add: aChicken.
     ^ aChicken
@@ -126,11 +120,6 @@ ChickenRepository >> addTestData
 ChickenRepository >> chickens
     ^ chickens
 
-ChickenRepository >> initialize
-    super initialize.
-    chickens := OrderedCollection new.
-    self addTestData
-
 ChickenRepository >> topChicken
     "Finds the chicken with the most eggs. Returns nil if no chickens."
     chickens isEmpty ifTrue: [^ nil].
@@ -140,7 +129,7 @@ ChickenRepository >> topChicken
 ```
 
 
-**4. Create the Spec2 Application Presenter**
+**3. Create the Spec2 Application Presenter**
 
 Now, let's build the UI using Spec2. Create a new class for our application presenter.
 
