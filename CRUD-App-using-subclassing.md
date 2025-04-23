@@ -345,35 +345,9 @@ PersonBrowser >> deletePerson
 
 **How to Use:**
 
-1.  **Load the Code:** Create the packages `SpecCRUD-Example-Model` and `SpecCRUD-Example-UI`. Copy and paste the code for `Person`, `PersonRepository`, `PersonEditor`, and `PersonBrowser` into their respective packages. Execute (Do it) the code for each class definition and its methods. Don't forget `PersonRepository initialize.` and `PersonRepository class >> initialize`.
-2.  **Run the Application:** Execute the following code in a Playground:
+**To run the Application:** Execute the following code in a Playground:
     ```smalltalk
     PersonBrowser open
     ```
     *Or, select the expression `PersonBrowser open` and press `Cmd+Shift+O` (macOS) or `Ctrl+Shift+O` (Windows/Linux) for the "Open" command.*
 
-**Explanation:**
-
-1.  **Model (`Person`):** A plain Smalltalk object holding data. `displayString` helps show it nicely in the UI.
-2.  **Repository (`PersonRepository`):** Manages the collection of `Person` objects. It's a Singleton (`current` class method) and provides basic `add`, `remove`, `update`, and `all` operations. We store data in an `OrderedCollection`.
-3.  **Editor (`PersonEditor`):** A `SpDialogPresenter` subclass.
-    *   It takes a `Person` object (or `nil` for new) via the class-side `openModalFor:title:` method. *Crucially, it edits a **copy*** to avoid modifying the original object if the user cancels.
-    *   `initializePresenters` sets up the input fields (`SpTextInputFieldPresenter`, `SpNumberInputPresenter`) and buttons.
-    *   `defaultLayout` arranges these presenters.
-    *   `person:` populates the UI fields from the person object.
-    *   `ok` validates input, updates the *copied* `person` instance, and calls `accept` (which makes `openModal` return `true`).
-    *   `cancel` calls `super cancel` (making `openModal` return `false`).
-    *   The class-side method returns the *edited copy* if OK was pressed, otherwise `nil`.
-4.  **Browser (`PersonBrowser`):** The main `SpPresenter`.
-    *   `initializePresenters` creates the list (`SpListPresenter`) and buttons (`SpButtonPresenter`).
-    *   `defaultLayout` arranges them.
-    *   `updatePersonList` fetches data from the `PersonRepository` and updates the `listPresenter.items`.
-    *   `whenSelectionChangedDo:` connects list selection changes to the `updateSelection:` method, which enables/disables Edit/Delete buttons and stores the `selectedPerson`.
-    *   `addPerson`, `editPerson`, `deletePerson` methods handle the button actions:
-        *   They interact with the `PersonRepository`.
-        *   They use `PersonEditor openModalFor:title:` to get user input for Add/Edit.
-        *   They use `SpUIManager default confirm:` for deletion confirmation.
-        *   They call `updatePersonList` after any change to refresh the UI.
-        *   The `editPerson` method is careful to call `updatePerson:with:` on the repository to ensure the *original* object in the repository's collection is updated with data from the *edited copy* returned by the dialog.
-
-This provides a basic but functional example of a CRUD application using Spec2 in Pharo. You can extend it by adding more fields, validation, persistence (saving/loading from a file or database instead of the in-memory repository), etc.
