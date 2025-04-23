@@ -1,6 +1,6 @@
 Draft as of April 22, 2025
 
-Okay, let's build this Chicken and Egg administration app using Pharo 12 and Spec2.
+Okay, let's build this Chicken and Egg app managing chickens and tracking the one with the most eggs using Pharo 12 and Spec2.
 
 **1. Define the Data Model (Chicken)**
 
@@ -10,7 +10,7 @@ Object << #Chicken
 	package: 'MyChickenFarm'
 ```
 
-*   **Convenience Class-Side Creation Method:** Add this to the *class side* of `Chicken` (toggle using the "Instance" / "Class" button in the browser).
+Convenience Class-Side Creation Method
 
 ```smalltalk
 Chicken class >> named: aString
@@ -20,20 +20,14 @@ Chicken class >> named: aString
 		yourself
 ```
 
-**2. Implement Methods for `Chicken`**
-
-*   **Initialization:**
+Add accessor methods, initialization, and a helper method:
 
 ```smalltalk
 Chicken >> initialize
 	super initialize.
 	eggCount := 0.
 	name := 'Unnamed Chicken'.
-```
 
-*   **Accessing:**
-
-```smalltalk
 Chicken >> name
 	^ name
 
@@ -42,19 +36,11 @@ Chicken >> name: aString
 
 Chicken >> eggCount
 	^ eggCount
-```
 
-*   **Actions:**
-
-```smalltalk
 Chicken >> layEgg
 	"Increment the egg count for this chicken."
 	eggCount := eggCount + 1.
-```
 
-*   **Displaying (Useful for debugging and lists):**
-
-```smalltalk
 Chicken >> printOn: aStream
 	super printOn: aStream.
 	aStream
@@ -66,9 +52,7 @@ Chicken >> printOn: aStream
 ```
 
 
-**2. The Repository (ChickenRepository)
-
-Instance side:
+**2. The Repository (ChickenRepository)**
 
 ```smalltalk
 Object << #ChickenRepository
@@ -129,9 +113,7 @@ ChickenRepository >> topChicken
 ```
 
 
-**3. Create the Spec2 Application Presenter**
-
-Now, let's build the UI using Spec2. Create a new class for our application presenter.
+**3. Create the Application (ChickenAdminApp)**
 
 ```smalltalk
 SpPresenter << #ChickenAdminApp
@@ -139,23 +121,21 @@ SpPresenter << #ChickenAdminApp
 	package: 'MyChickenFarm'
 ```
 
-**Explanation:**
+Class side:
 
-*   Subclasses `SpPresenter`, the base class for Spec2 UI components.
-*   `instanceVariableNames:`:
-    *   `chickens`: An `ObservableList` to hold our `Chicken` objects. Using `ObservableList` helps Spec automatically update the list UI when the collection changes.
-    *   `chickenList`: The `SpListPresenter` to display the chickens.
-    *   `nameInput`: An `SpTextInputFieldPresenter` for entering a new chicken's name.
-    *   `addButton`: An `SpButtonPresenter` to add a new chicken.
-    *   `layEggButton`: An `SpButtonPresenter` to record an egg for the selected chicken.
-    *   `topChickenLabel`: An `SpLabelPresenter` to display the chicken with the most eggs.
-    *   `selectedChicken`: Stores the currently selected `Chicken` object from the list.
+```smalltalk
+ChickenAdminApp class >> open
+    <script>
+    ^ self new open
 
-**4. Implement Methods for `ChickenAdminApp`**
+ChickenAdminApp class >> resetRepository
+    <script>
+    ChickenRepository reset.
+    self inform: 'Repository has been reset.'
 
-Add the following methods to `ChickenAdminApp` (instance side):
+```
 
-*   **Initialization:**
+Instance side:
 
 ```smalltalk
 ChickenAdminApp >> initialize
@@ -163,25 +143,7 @@ ChickenAdminApp >> initialize
     repository := ChickenRepository uniqueInstance. "repository needs to be assigned before call to initializePresenters"
     chickens := repository chickens.
     super initialize.
-```
 
-Class methods
-
-```smalltalk
-ChickenAdminApp >> open
-    <script>
-    ^ self new open
-
-ChickenAdminApp >> resetRepository
-    <script>
-    ChickenRepository reset.
-    self inform: 'Repository has been reset.'
-
-```
-
-*   **Defining Presenters (Core Spec2 setup):**
-
-```smalltalk
 ChickenAdminApp >> initializePresenters
     chickenList := self newList.
     nameInput := self newTextInput.
@@ -212,11 +174,7 @@ ChickenAdminApp >> initializePresenters
     topChickenLabel label: 'Top Chicken: (none yet)'.
     
     self updateTopChickenLabel
-```
 
-*   **Defining Layout:**
-
-```smalltalk
 ChickenAdminApp >> defaultLayout
     "Arrange the presenters vertically"
     ^ SpBoxLayout newVertical
@@ -228,11 +186,7 @@ ChickenAdminApp >> defaultLayout
         add: layEggButton expand: false;
         add: topChickenLabel expand: false;
         yourself
-```
 
-*   **Action Methods (Called by Buttons/Events):**
-
-```smalltalk
 ChickenAdminApp >> addChicken
     | chickenName newChicken |
     chickenName := nameInput text asString trimBoth.
@@ -245,9 +199,7 @@ ChickenAdminApp >> addChicken
 
     nameInput text: ''.
     self updateTopChickenLabel
-```
 
-```smalltalk
 ChickenAdminApp >> layEggForSelected
     selectedChicken ifNil: [^ self].
     
@@ -255,18 +207,11 @@ ChickenAdminApp >> layEggForSelected
     chickenList refresh.
     self updateTopChickenLabel
 
-```
-
-*   **UI Update Logic:**
-
-```smalltalk
 ChickenAdminApp >> updateLayEggButtonState
     selectedChicken
         ifNil: [layEggButton disable]
         ifNotNil: [layEggButton enable]
-```
 
-```smalltalk
 ChickenAdminApp >> updateTopChickenLabel
     | topChicken message |
     topChicken := self findTopChicken.
@@ -276,11 +221,7 @@ ChickenAdminApp >> updateTopChickenLabel
         ifNotNil: ['Top Chicken: ', topChicken name, ' (', topChicken eggCount asString, ' eggs)'].
         
     topChickenLabel label: message
-```
 
-*   **Helper Method:**
-
-```smalltalk
 ChickenAdminApp >> findTopChicken
     "Finds the chicken with the most eggs. Returns nil if no chickens."
     chickens isEmpty ifTrue: [^ nil].
@@ -288,17 +229,6 @@ ChickenAdminApp >> findTopChicken
     ^ chickens detectMax: [:chicken | chicken eggCount]
 ```
 
-*   **Class-Side Method to Open the App:** Add this to the *class side* of `ChickenAdminApp`.
+**4. How to Use**
 
-
-
-**5. How to Use**
-
-1.  **Ensure Package:** Make sure both `Chicken` and `ChickenAdminApp` are in the same package (e.g., `MyChickenFarm`). If you haven't created the package, do so via the System Browser.
-2.  **Execute:** Select the code `ChickenAdminApp open` and "Do it" (Ctrl+D or Cmd+D).
-3.  **Interact:**
-    *   Enter a name in the input field and click "Add Chicken".
-    *   Select a chicken from the list. The "Lay Egg" button should become enabled.
-    *   Click "Lay Egg". The selected chicken's egg count in the list will update, and the "Top Chicken" label at the bottom will refresh.
-
-This provides a functional UI for managing chickens and tracking the one with the most eggs using Pharo 12 and Spec2.
+Run: Open a Playground. Type "ChickenAdminApp open" and "Do it" (Ctrl+D).
