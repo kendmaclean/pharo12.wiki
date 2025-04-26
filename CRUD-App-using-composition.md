@@ -4,7 +4,7 @@ Note: Pharo is continuously evolving - therefore make sure you use a Pharo 12 im
 
 (Created with the help of Google AI Studio)
 
-Let's create a simple CRUD (Create, Read, Update, Delete) application example using Pharo 12 and the Spec2 UI framework, and composition rather than inheritence.
+Let's create a simple CRUD (Create, Read, Update, Delete) application example using Pharo 12 and the Spec2 UI framework, and composition rather than inheritance (Note: Pharo recommends using subclassing)
 
 We'll create an application to manage a list of simple "Person" objects, each having a `name` and an `age`.
 
