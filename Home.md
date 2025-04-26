@@ -1,5 +1,3 @@
-Draft April 15, 2025
-
 Initial Points on Pharo when you are starting out:
 
 * Pharo is a continuously evolving version of Smalltalk.
