@@ -140,6 +140,12 @@ ProductRepository >> updateProduct: oldProduct with: newProductData
     productToUpdate description: newProductData description.
     productToUpdate quantity: newProductData quantity.
     productToUpdate price: newProductData price.
+
+ProductRepository >> addSampleData
+    self 
+        addProduct: (Product new name: 'Laptop'; description: '14 inch Ultrabook'; quantity: 10; price: 1200.00);
+        addProduct: (Product new name: 'Keyboard'; description: 'Mechanical Keyboard'; quantity: 25; price: 75.50);
+        addProduct: (Product new name: 'Mouse'; description: 'Wireless Optical Mouse'; quantity: 50; price: 25.00).
 ```
 
 **3. The Editor Dialog (`PersonEditor`)**
