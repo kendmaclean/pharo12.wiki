@@ -28,7 +28,7 @@ I was looking for additional examples, and tried one of the many LLMs, and they 
 
 ***
 
-To import the code, download the .st suffix file you want to import to your computer.
+To import the code, download the [.st suffix file](https://github.com/kendmaclean/pharo12) you want to import to your computer.
 
 Open a Pharo 12 image
 
