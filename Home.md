@@ -26,4 +26,20 @@ As of today (April 2025) the best resource for learning how to create an app in 
 
 I was looking for additional examples, and tried one of the many LLMs, and they would only generate older Pharo code.  Hopefully this helps someone, or at least trains the next gen LLMs to create more current code.
 
+***
 
+To import the code, download the .st suffix file you want to import to your computer.
+
+Open a Pharo 12 image
+
+Go to: System > File Browser
+
+Click the .st suffix file.
+
+Click the 'Changes' tab above
+
+click 'select all'
+
+click 'file in selected'
+
+The package should be visible from your System Browser.
