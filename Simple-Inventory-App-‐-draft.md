@@ -6,7 +6,8 @@ Note: Pharo is continuously evolving - therefore make sure you use a Pharo 12 im
 
 Let's create a simple Inventory application example using Pharo 12 and the Spec2 UI framework.
 
-======================================================
+***
+
 **1. The Domain Model (`Product`)**
 
 First, define the object we want to manage.
@@ -146,241 +147,300 @@ ProductRepository >> updateProduct: oldProduct with: newProductData
 This dialog will be used for both creating and editing `Person` objects.
 
 ```smalltalk
-Object << #PersonEditor
-    slots: { #person . #nameInput . #ageInput . #okButton . #cancelButton . #title . #dialogPresenter};
-    package: 'SpecCRUD-Example-UI-Composition'
+SpPresenter << #ProductEditor
+	slots: { #title . #product . #nameInput . #descriptionInput . #quantityInput . #priceInput };
+	package: 'SimpleInventoryApp'
 ```
 
 Implement the UI layout and logic:
 
 Class side:
 ```smalltalk
-PersonEditor class >> openModalFor: aPerson title: aString
-    "Open the editor modally.
-     Uses composition: Creates a PersonEditor instance which manages a SpDialogPresenter.
-     Returns the edited/created person if OK is pressed, nil otherwise."
-    | editor result |
-    editor := self new.
-    editor title: aString.
-    editor person: (aPerson ifNil: [ Person new ] ifNotNil: [ aPerson copy ]). "Edit a copy"
+ProductEditor class >> forProduct: aProduct
+    ^ self new
+        product: aProduct;
+        yourself
 
-	 result := editor openModal. "Calls the instance-side openModal"
-    ^ result ifNotNil: [ editor person ] ifNil: [ nil ] 
+ProductEditor class >> forProduct: aProduct title: aString
+    ^ (self forProduct: aProduct)
+        title: aString;
+        yourself
 ```
 
 Instance side:
 ```smalltalk
-PersonEditor >> initialize
-    "Initialize the editor logic and create the managed presenters"
+ProductEditor >> initialize
+    product := Product new.
     super initialize.
-    self initializePresenters.
-    self initializeLayout.
-    "self initializeWindowAspects." "does not work with openModal"
 
-PersonEditor >> initializeLayout
-    "Define the layout and set it on the managed dialog presenter"
-    | layout |
-    layout := SpBoxLayout newVertical
-			add: 'Name:' expand: false;
-			add: nameInput;
-			add: 'Age:' expand: false;
-			add: ageInput;
-			add: (SpBoxLayout newHorizontal add: okButton; add: cancelButton; yourself) expand: false;
-			yourself.
-    dialogPresenter layout: layout
+ProductEditor >> initializeDialogWindow: aWindowPresenter
+    aWindowPresenter
+        title: (self title ifNil: ['Product Details']);
+        initialExtent: 400@220;
+        addButton: 'OK' do: [ 
+            self updateProduct.
+            aWindowPresenter close ];
+        addButton: 'Cancel' do: [ 
+            aWindowPresenter close ]
 
-PersonEditor >> initializePresenters
-    "Create the UI components - these are now regular Spec presenters"
-    dialogPresenter := SpDialogPresenter new.
-			
-    nameInput := SpTextInputFieldPresenter new. "same as 'self newTextInput' when subclassing SpDialogPresenter "
-    ageInput := SpNumberInputFieldPresenter new "same as 'self newNumberInput' when subclassing SpDialogPresenter "
-                    minimum: 0;
-                    maximum: 150;
-                    yourself.
+ProductEditor >> initializePresenters
+    nameInput := self newTextInput
+        placeholder: 'Product Name';
+        text: (product name);
+        yourself.
 
-    okButton := SpButtonPresenter new "same as 'self newButton' when subclassing SpDialogPresenter "
-                    label: 'OK';
-						  icon: self getIconOk;
-                    action: [ self ok ].
+    descriptionInput := self newTextInput
+        placeholder: 'Description';
+        text: (product description);
+        yourself.
 
-    cancelButton := SpButtonPresenter new
-                    label: 'Cancel';
-						  icon: self getIconCancel;
-                    action: [ self cancel ].
+    quantityInput := self newNumberInput
+        beInteger;
+        minimum: 0;
+        placeholder: 'Quantity';
+        number: (product quantity);
+        yourself.
 
-    dialogPresenter focusOrder
-        add: nameInput;
-        add: ageInput;
-        add: okButton
+    priceInput := self newNumberInput
+        beFloat;
+        digits: 2;
+        minimum: 0;
+        placeholder: 'Price (optional)';
+        number: (product price);
+        yourself.
 
-PersonEditor >> initializeWindowAspects
-    "Configure the dialog presenter's window properties"
-"does not work with openModal"
-    dialogPresenter
-        title: self title;
-        initialExtent: 300 @ 180
+ProductEditor >> defaultLayout
+    ^ SpGridLayout new
+        borderWidth: 5;
+        columnSpacing: 10;
+        rowSpacing: 5;
+        add: 'Name:' at: 1@1; add: nameInput at: 2@1;
+        add: 'Description:' at: 1@2; add: descriptionInput at: 2@2;
+        add: 'Quantity:' at: 1@3; add: quantityInput at: 2@3;
+        add: 'Price:' at: 1@4; add: priceInput at: 2@4;
+        yourself
 
-PersonEditor >> person
-    "Answer the person being edited/created"
-    ^ person
+ProductEditor >> nameInput
+	^ nameInput
 
-PersonEditor >> person: aPerson
-    "Set the person and update the input fields"
-    person := aPerson.
-    nameInput text: person name.
-    ageInput number: person age
+ProductEditor >> nameInput: anObject
+	nameInput := anObject
 
-PersonEditor >> ok
-    "Called when OK button is pressed. Validate and apply changes."
-    | name age |
-    name := nameInput text trimBoth.
-    age := ageInput number.
+ProductEditor >> product
+    ^ product
 
-    (name isEmpty) ifTrue: [
-        ^ UIManager default inform: 'Name cannot be empty.'.
-    ].
-    (age isNil or: [ age < 0 ]) ifTrue: [
-         ^ UIManager default inform: 'Please enter a valid non-negative age.'.
-    ].
+ProductEditor >> product: aProduct
+    product := aProduct.
+	 self updateFormFields.
 
-    "Update the person object"
-    person name: name.
-    person age: age.
+ProductEditor >> title
+	^ title
 
-    "Close the dialog successfully"
-    dialogPresenter accept
+ProductEditor >> title: anObject
+	title := anObject
 
-PersonEditor >> cancel
-    "Called when Cancel button is pressed"
-    dialogPresenter cancel
+ProductEditor >> updateFormFields
+    "Update form fields from product"
+    nameInput text: product name.
+    descriptionInput text: product description.
+    quantityInput number: product quantity.
+    priceInput number: product price.
+
+ProductEditor >> updateProduct
+    "Update the product model from the input fields"
+    product
+        name: nameInput text;
+        description: descriptionInput text;
+        quantity: (quantityInput number ifNil: [0]);
+        price: priceInput number.
+    ^ product
+
 ```
 
-**4. The Main Browser (`PersonBrowser`)**
+**4. The Main Browser (`InventoryApp`)**
 
 This is the main window showing the list and CRUD buttons.
 
 ```smalltalk
-Object << #PersonBrowser
-    slots: { #listPresenter . #addButton . #editButton . #deleteButton . #selectedPerson . #mainPresenter . #windowPresenter};
-    package: 'SpecCRUD-Example-UI-Composition'
+SpPresenter << #InventoryApp
+	slots: { #selectedProduct . #productList . #addButton . #editButton . #removeButton . #increaseStockButton . #decreaseStockButton };
+	package: 'SimpleInventoryApp'
 ```
 
 Implement the main UI:
 
 Class side:
 ```smalltalk
-PersonBrowser class >> open
-    "Convenience method to open the browser"
+InventoryAppa class >> open
     <script>
     ^ self new open
 ```
 
 Instance side:
 ```smalltalk
-PersonBrowser >> initialize
-    "Initialize the browser logic and create managed presenters"
+initialize
+    "Add some sample data if the repository is empty"
+    ProductRepository current allProducts isEmpty ifTrue: [
+        ProductRepository current addSampleData ].
     super initialize.
-    self initializePresenters.
-    self initializeLayout.
-    self updatePersonList. "Load initial data"
 
-PersonBrowser >> initializeLayout
-    "Define the layout and set it on the managed main presenter"
-    | layout |
-    layout := SpBoxLayout newVertical
-          add: listPresenter;
-          add: (SpBoxLayout newHorizontal
-                   add: addButton expand: false;
-                   add: editButton expand: false;
-                   add: deleteButton expand: false;
-                   yourself)
-              expand: false;
-          yourself.
+initializeWindow: aWindowPresenter
+    super initializeWindow: aWindowPresenter.
+    aWindowPresenter
+        title: 'Simple Inventory System';
+        initialExtent: 400@250.
 
-    mainPresenter layout: layout.
+initializePresenters
+    productList := self newList
+        items: ProductRepository current allProducts;
+        display: [ :item | item displayString ];
+        whenSelectionChangedDo: [ :selection |
+            selectedProduct := selection selectedItem.
+            self updateButtonStates ];
+        yourself.
+        
+    self initializeButtons.
+    self updateButtonStates.
 
-PersonBrowser >> initializePresenters
-    "Create the main presenter and the UI components it will contain"
-    mainPresenter := SpPresenter new. "The presenter holding the layout"
+initializeButtons
+    addButton := self newButton
+        label: 'Add';
+        icon: (self iconNamed: #add);
+        action: [ self addProductAction ];
+        yourself.
+        
+    editButton := self newButton
+        label: 'Edit';
+        icon: (self iconNamed: #edit);
+        action: [ self editProductAction ];
+        yourself.
+        
+    removeButton := self newButton
+        label: 'Remove';
+        icon: (self iconNamed: #remove);
+        action: [ self removeProductAction ];
+        yourself.
+        
+    increaseStockButton := self newButton
+        label: 'Increase Stock';
+        icon: (self iconNamed: #up);
+        action: [ self increaseStockAction ];
+        yourself.
+        
+    decreaseStockButton := self newButton
+        label: 'Decrease Stock';
+        icon: (self iconNamed: #down);
+        action: [ self decreaseStockAction ];
+        yourself.
 
-    listPresenter := SpListPresenter new.
-    listPresenter display: [ :item | item displayString ].
-    listPresenter whenSelectionChangedDo: [ :selection | self updateSelection: selection ].
-
-    addButton := SpButtonPresenter new
-                     label: 'Add';
-                     icon: self getIconAdd;
-                     action: [ self addPerson ].
-
-    editButton := SpButtonPresenter new
-                      label: 'Edit';
-                      icon: self getIconEdit;
-                      action: [ self editPerson ];
-                      disable. "Initially disabled"
-
-    deleteButton := SpButtonPresenter new
-                        label: 'Delete';
-                        icon: self getIconDelete;
-                        action: [ self deletePerson ];
-                        disable. "Initially disabled"
-
-    self updatePersonList "Load initial data"
-
-PersonBrowser >> updatePersonList
-    "Refresh the list from the repository and maintain selection if possible"
-    | previouslySelected |
-    previouslySelected := selectedPerson.
-    listPresenter items: PersonRepository current allPersons.
-
-    "Try to re-select the previously selected item"
-    (previouslySelected notNil and: [ listPresenter items includes: previouslySelected ])
-        ifTrue: [ listPresenter selectItem: previouslySelected ]
-        ifFalse: [ self updateSelection: listPresenter selection ] "Update button states even if selection cleared"
-
-PersonBrowser >> updateSelection: aSelectionPresenter
-    "Called when the list selection changes"
-    selectedPerson := aSelectionPresenter selectedItem.
-    editButton enabled: selectedPerson notNil.
-    deleteButton enabled: selectedPerson notNil
-
-PersonBrowser >> addPerson
-    "Open the editor to add a new person"
-    | newPerson |
-    newPerson := PersonEditor openModalFor: nil title: 'Add New Person'.
-    newPerson ifNotNil: [
-        PersonRepository current addPerson: newPerson.
-        self updatePersonList.
-        listPresenter selectItem: newPerson "Select the newly added item"
-    ]
-
-PersonBrowser >> editPerson
-    "Open the editor to edit the selected person"
-    | editedPerson originalPerson |
-    selectedPerson ifNil: [ ^ self ]. "Should not happen if button is enabled, but be safe"
-
-    originalPerson := selectedPerson. "Keep track of the original instance"
-    editedPerson := PersonEditor openModalFor: originalPerson title: 'Edit Person'.
-
-    editedPerson ifNotNil: [
-        "Update the original person object in the repository with the new data"
-        PersonRepository current updatePerson: originalPerson with: editedPerson.
-        self updatePersonList. "Refresh the list"
-        listPresenter selectItem: originalPerson "Re-select the edited item (it's the same instance)"
-    ]
-
-PersonBrowser >> deletePerson
-    "Delete the selected person after confirmation"
-    | personToDelete |
-    personToDelete := selectedPerson.
-    personToDelete ifNil: [ ^ self ]. "Should not happen"
-
-    (UIManager default confirm: 'Are you sure you want to delete ', personToDelete displayString, '?')
-        ifTrue: [
-            PersonRepository current removePerson: personToDelete.
-            selectedPerson := nil. "Clear selection reference"
-            self updatePersonList "Refresh the list"
-        ]
-			ifFalse: [ ^ nil ]
+updateButtonStates
+    | productSelected |
+    productSelected := selectedProduct isNotNil.
+    editButton enabled: productSelected.
+    removeButton enabled: productSelected.
+    increaseStockButton enabled: productSelected.
+    decreaseStockButton enabled: productSelected
 			
+defaultLayout
+    ^ SpBoxLayout newHorizontal
+        spacing: 10;
+        add: (self newLabel label: 'Products:') expand: false;
+        add: productList expand: true;
+        add: self buildButtonPanel expand: false;
+        yourself
+
+buildButtonPanel
+    ^ SpBoxLayout newVertical
+        spacing: 5;
+        add: addButton expand: false;
+        add: editButton expand: false;
+        add: removeButton expand: false;
+        "add: (self newSeparator) expand: false;"
+        add: increaseStockButton expand: false;
+        add: decreaseStockButton expand: false;
+        add: SpBoxLayout newVertical expand: true; "spacer"
+        yourself
+
+addProductAction
+    | newProduct dialog |
+    newProduct := Product new.
+    dialog := ProductEditor forProduct: newProduct title: 'Add New Product'.
+    dialog openModal.
+    
+    (newProduct name notEmpty) ifTrue: [
+        "products add: newProduct."
+	 	  ProductRepository current addProduct: newProduct.
+        self updateProductList.
+        productList selectItem: newProduct ]
+
+adjustStockAction: adjustmentBlock title: aString
+    | amount |
+    selectedProduct ifNil: [ ^ self ].
+    
+    amount := UIManager default
+        request: aString
+        initialAnswer: '1'
+        title: 'Adjust Stock'.
+        
+    amount ifNil: [ ^ self ].
+    
+    [ | numericAmount |
+        numericAmount := amount asNumber.
+        numericAmount > 0 ifFalse: [ self error: 'Amount must be positive.' ].
+        adjustmentBlock value: selectedProduct value: numericAmount.
+        self updateProductList
+    ] on: Error do: [ :ex | 
+        self inform: 'Invalid amount: ', ex messageText ]
+
+decreaseStockAction
+    self adjustStockAction: [ :product :amount | 
+        product decreaseStockBy: amount ] 
+        title: 'Decrease Stock by:'
+
+editProductAction
+    | originalProduct dialog editedProduct |
+    selectedProduct ifNil: [ ^ self ].
+
+    originalProduct := selectedProduct. "Keep track of the original instance"
+
+    dialog := (ProductEditor forProduct: selectedProduct title: 'Edit Product').
+	 dialog openModal.
+	 editedProduct := dialog product.
+	
+    editedProduct ifNotNil: [
+        "Update the original person object in the repository with the new data"
+        ProductRepository current updateProduct: originalProduct with: editedProduct.
+        self updateProductList. "Refresh the list"
+        "listPresenter selectItem: originalPerson" 
+    ]
+
+increaseStockAction
+    self adjustStockAction: [ :product :amount | 
+        product increaseStockBy: amount ] 
+        title: 'Increase Stock by:'
+
+removeProductAction
+    selectedProduct ifNil: [ ^ self ].
+    
+    (self confirm: 'Are you sure you want to remove ', selectedProduct name, '?')
+	 ifFalse: [^self].
+
+	 ProductRepository current removeProduct: selectedProduct.
+	 selectedProduct := nil.
+	 self updateProductList.
+	 self updateButtonStates  
+
+selectedProduct
+    ^ selectedProduct
+
+updateProductList
+    productList items: ProductRepository current allProducts.
+    
+    (selectedProduct notNil and: [ (ProductRepository current allProducts) includes: selectedProduct ])
+        ifTrue: [ productList selectItem: selectedProduct ]
+        ifFalse: [ 
+            selectedProduct := nil.
+            self updateButtonStates ]
+
+
 ```
