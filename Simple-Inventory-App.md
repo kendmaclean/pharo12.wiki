@@ -1,5 +1,3 @@
-DRAFT April 26, 2024
-
 Note: Pharo is continuously evolving - therefore make sure you use a Pharo 12 image with this example.
 
 (Created with the help of Google AI Studio)
@@ -277,26 +275,26 @@ Implement the main UI:
 
 Class side:
 ```smalltalk
-InventoryAppa class >> open
+InventoryApp class >> open
     <script>
     ^ self new open
 ```
 
 Instance side:
 ```smalltalk
-initialize
+InventoryApp >> initialize
     "Add some sample data if the repository is empty"
     ProductRepository current allProducts isEmpty ifTrue: [
         ProductRepository current addSampleData ].
     super initialize.
 
-initializeWindow: aWindowPresenter
+InventoryApp >> initializeWindow: aWindowPresenter
     super initializeWindow: aWindowPresenter.
     aWindowPresenter
         title: 'Simple Inventory System';
         initialExtent: 400@250.
 
-initializePresenters
+InventoryApp >> initializePresenters
     productList := self newList
         items: ProductRepository current allProducts;
         display: [ :item | item displayString ];
@@ -308,7 +306,7 @@ initializePresenters
     self initializeButtons.
     self updateButtonStates.
 
-initializeButtons
+InventoryApp >> initializeButtons
     addButton := self newButton
         label: 'Add';
         icon: (self iconNamed: #add);
@@ -339,7 +337,7 @@ initializeButtons
         action: [ self decreaseStockAction ];
         yourself.
 
-updateButtonStates
+InventoryApp >> updateButtonStates
     | productSelected |
     productSelected := selectedProduct isNotNil.
     editButton enabled: productSelected.
@@ -347,7 +345,7 @@ updateButtonStates
     increaseStockButton enabled: productSelected.
     decreaseStockButton enabled: productSelected
 			
-defaultLayout
+InventoryApp >> defaultLayout
     ^ SpBoxLayout newHorizontal
         spacing: 10;
         add: (self newLabel label: 'Products:') expand: false;
@@ -355,7 +353,7 @@ defaultLayout
         add: self buildButtonPanel expand: false;
         yourself
 
-buildButtonPanel
+InventoryApp >> buildButtonPanel
     ^ SpBoxLayout newVertical
         spacing: 5;
         add: addButton expand: false;
@@ -367,7 +365,7 @@ buildButtonPanel
         add: SpBoxLayout newVertical expand: true; "spacer"
         yourself
 
-addProductAction
+InventoryApp >> addProductAction
     | newProduct dialog |
     newProduct := Product new.
     dialog := ProductEditor forProduct: newProduct title: 'Add New Product'.
@@ -379,7 +377,7 @@ addProductAction
         self updateProductList.
         productList selectItem: newProduct ]
 
-adjustStockAction: adjustmentBlock title: aString
+InventoryApp >> adjustStockAction: adjustmentBlock title: aString
     | amount |
     selectedProduct ifNil: [ ^ self ].
     
@@ -398,12 +396,12 @@ adjustStockAction: adjustmentBlock title: aString
     ] on: Error do: [ :ex | 
         self inform: 'Invalid amount: ', ex messageText ]
 
-decreaseStockAction
+InventoryApp >> decreaseStockAction
     self adjustStockAction: [ :product :amount | 
         product decreaseStockBy: amount ] 
         title: 'Decrease Stock by:'
 
-editProductAction
+InventoryApp >> editProductAction
     | originalProduct dialog editedProduct |
     selectedProduct ifNil: [ ^ self ].
 
@@ -420,12 +418,12 @@ editProductAction
         "listPresenter selectItem: originalPerson" 
     ]
 
-increaseStockAction
+InventoryApp >> increaseStockAction
     self adjustStockAction: [ :product :amount | 
         product increaseStockBy: amount ] 
         title: 'Increase Stock by:'
 
-removeProductAction
+InventoryApp >> removeProductAction
     selectedProduct ifNil: [ ^ self ].
     
     (self confirm: 'Are you sure you want to remove ', selectedProduct name, '?')
@@ -436,10 +434,10 @@ removeProductAction
 	 self updateProductList.
 	 self updateButtonStates  
 
-selectedProduct
+InventoryApp >> selectedProduct
     ^ selectedProduct
 
-updateProductList
+InventoryApp >> updateProductList
     productList items: ProductRepository current allProducts.
     
     (selectedProduct notNil and: [ (ProductRepository current allProducts) includes: selectedProduct ])
@@ -447,6 +445,11 @@ updateProductList
         ifFalse: [ 
             selectedProduct := nil.
             self updateButtonStates ]
-
-
 ```
+
+Step 6: How to Run
+
+Run: Open a Playground. Type TaskManagerApp open and "Do it" (Ctrl+D).
+
+You should now have a working Task Manager application!
+
