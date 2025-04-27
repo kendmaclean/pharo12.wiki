@@ -12,57 +12,86 @@ Let's create a simple Inventory application example using Pharo 12 and the Spec2
 First, define the object we want to manage.
 
 ```smalltalk
-Object << #Person
-    slots: { #name . #age };
-    package: 'SpecCRUD-Example-UI-Composition'
+Object << #Product
+	slots: { #name . #description . #quantity . #price };
+	package: 'SimpleInventoryApp'
 ```
 
 Add accessors and a basic initializer:
 
 ```smalltalk
-Person >> initialize
+Product >> initialize
     super initialize.
     name := ''.
-    age := 0
+    description := ''.
+    quantity := 0.
 
-Person >> name
-    ^ name
+Product >> initializeWindow: aWindowPresenter
+  aWindowPresenter
+    title: 'Simple Inventory System';
+    initialExtent:  600@450.
 
-Person >> name: aString
+Product >> decreaseStockBy: amount
+    self quantity: self quantity - amount
+
+Product >> description
+    ^ description ifNil: [ '' ]
+
+Product >> description: aString
+    description := aString
+
+Product >> displayString
+    ^ String streamContents: [ :s |
+        s << self name.
+        s << ' (Qty: ' << self quantity asString.
+        self price ifNotNil: [ :p | s << ', Price: $' << p asString ].
+        s << ')' ]
+
+Product >> increaseStockBy: amount
+    self quantity: self quantity + amount
+
+Product >> name
+    ^ name ifNil: [ '' ]
+
+Product >> name: aString
     name := aString
 
-Person >> age
-    ^ age
+Product >> price
+    ^ price ifNil: [ 0 ]
 
-Person >> age: anInteger
-    age := anInteger
+Product >> price: aNumber
+    price := aNumber
 
-Person >> displayString
-    "Used for displaying in lists"
-    ^ name, ' (', age asString, ')'
+Product >> printOn: aStream
+    aStream
+        nextPutAll: self class name;
+        nextPutAll: ' (';
+        nextPutAll: self name;
+        nextPutAll: ' - Qty: ';
+        print: self quantity;
+        nextPutAll: ')'
 
-Person >> printOn: aStream
-    "Standard printing"
-    super printOn: aStream.
-    aStream nextPut: $(.
-    self displayString printOn: aStream.
-    aStream nextPut: $)
+Product >> quantity
+    ^ quantity ifNil: [ 0 ]
+
+Product >> quantity: anInteger
+    quantity := anInteger
 ```
 
-**2. The Repository (`PersonRepository`)**
+**2. The Repository (`ProductRepository`)**
 
 We need a place to store our `Person` objects. For simplicity, we'll use an in-memory repository implemented as a Singleton.
 
 Instance side:
 ```smalltalk
-Object << #PersonRepository
-    slots: { #persons };
-    package: 'SpecCRUD-Example-UI-Composition'
+Object << #ProductRepository
+	slots: { #products };
+	package: 'SimpleInventoryApp'
 ```
 
 Class side:
 ```smalltalk
-Object class << PersonRepository class
+Object class << ProductRepository class
 	slots: { #SoleInstance }
 ```
 
@@ -71,15 +100,11 @@ Implement the Singleton pattern and CRUD methods:
 Class side:
 
 ```smalltalk
-PersonRepository class >> initialize
-    "Initialize the singleton instance"
-    SoleInstance := nil
-
-PersonRepository class >> current
+ProductRepository class >> current
     "Answer the singleton instance, creating it if necessary"
     ^ SoleInstance ifNil: [ SoleInstance := self new ]
 
-PersonRepository class >> reset
+ProductRepository class >> reset
     "Reset the repository (useful for testing)"
     SoleInstance := nil
 ```
@@ -87,31 +112,33 @@ PersonRepository class >> reset
 Instance side:
 
 ```smalltalk
-PersonRepository >> initialize
+ProductRepository >> initialize
     "Initialize the instance with an empty collection"
     super initialize.
-    persons := OrderedCollection new
+    products := OrderedCollection new
 
-PersonRepository >> allPersons
-    "Answer all persons, sorted by name"
-    ^ persons sorted: [ :a :b | a name < b name ]
+ProductRepository >> allProducts
+    "Answer all products, sorted by name"
+    ^ products sorted: [ :a :b | a name < b name ]
 
-PersonRepository >> addPerson: aPerson
-    "Add a new person"
-    persons add: aPerson
+ProductRepository >> addProduct: aProduct
+    "Add a new product"
+    products add: aProduct
 
-PersonRepository >> removePerson: aPerson
-    "Remove a person"
-    persons remove: aPerson ifAbsent: []
+ProductRepository >> removeProduct: aProduct
+    "Add a new product"
+    products remove: aProduct ifAbsent: []
 
-PersonRepository >> updatePerson: oldPerson with: newPersonData
-    "Find oldPerson and update its state with data from newPersonData.
-     Note: This assumes newPersonData is a Person object holding the new values.
+ProductRepository >> updateProduct: oldProduct with: newProductData
+    "Find oldProduct and update its state with data from newProductData.
+     Note: This assumes newProductData is a Product object holding the new values.
      A more robust approach might involve finding by a unique ID if names/ages can change."
-    | personToUpdate |
-    personToUpdate := persons detect: [ :p | p == oldPerson ] ifNone: [ ^ self ]. "Find the exact instance"
-    personToUpdate name: newPersonData name.
-    personToUpdate age: newPersonData age.
+    | productToUpdate |
+    productToUpdate := products detect: [ :p | p == oldProduct ] ifNone: [ ^ self ]. "Find the exact instance"
+    productToUpdate name: newProductData name.
+    productToUpdate description: newProductData description.
+    productToUpdate quantity: newProductData quantity.
+    productToUpdate price: newProductData price.
 ```
 
 **3. The Editor Dialog (`PersonEditor`)**
