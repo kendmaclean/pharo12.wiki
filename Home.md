@@ -1,7 +1,7 @@
 Initial Points on Pharo when you are starting out:
 
-* Pharo is a continuously evolving version of Smalltalk.
-* Pharo is an object oriented programming language.
+* [Pharo](https://medium.com/@itsfq/pharo-in-a-nutshell-a-dummys-guide-to-smalltalk-programming-7cbef8141c03) is a continuously evolving version of Smalltalk.
+* Pharo is an object oriented programming language, but also includes [block closures](https://rmod-pharo-mooc.lille.inria.fr/OOPMooc/01-Welcome/W1S06-Blocks.pdf) (basically anonymous functions).
 * Pharo is an IDE (Integrated Development Environment).  It is an IDE that is coded in the Pharo language.
 * Pharo syntax is simple, it fits on a postcard.  
 * Pharo the language is implemented as a set of libraries that change and evolve over time.  There can be breaking changes from one release to the next.  This causes problems with trying out older code examples in newer Pharo images.
