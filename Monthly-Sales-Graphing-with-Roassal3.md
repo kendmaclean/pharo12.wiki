@@ -1,7 +1,49 @@
 Okay, let's build a simple monthly sales app that graphs the totals in a BarPlot using Pharo 12.
 
-**1. Define the Data Model (Chicken)**
+**1. Define the Data**
+```smalltalk
+Object << #SalesEntry
+	slots: { #date . #amount };
+	package: 'MySalesApp'
+```
 
+Add accessor methods:
+
+```smalltalk
+SalesEntry >> amount
+	^ amount
+
+SalesEntry >> amount: anObject
+	amount := anObject
+
+SalesEntry >> date
+	^ date
+
+SalesEntry >> date: anObject
+	date := anObject
+```
+
+Add sorting methods:
+
+```smalltalk
+SalesEntry >> <= aSalesEntry
+"needed for sorted collections"
+	^ self date <= aSalesEntry date.
+
+SalesEntry >> = aSalesEntry 
+"needed for sorted collections; must also override #hash when overriding #="
+	^ 	(self amount = aSalesEntry amount) &
+		(self date = aSalesEntry date).
+
+SalesEntry >> hash
+"The basic rule is never override #= without overriding #hash"
+"needed for #= override; objects that are equal have to have the same hash "
+	^  date hash 
+	   bitXor: (amount hash).
+
+```
+
+**2. Define the Report**
 ```smalltalk
 Object << #SalesMonthlyReport
 	slots: { #salesData . #table . #button . #monthlyTotals };
@@ -67,6 +109,6 @@ SalesMonthlyReport >> sampleData
 	^ data
 ```
 
-**2. How to use**
+**3. How to use**
 
-Run: Open a Playground. Type "ChickenAdminApp open" and "Do it" (Ctrl+D).
+Run: Open a Playground. Type "SalesMonthlyReport new" and "Do it" (Ctrl+D).
