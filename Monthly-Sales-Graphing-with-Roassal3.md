@@ -46,7 +46,7 @@ SalesEntry >> hash
 **2. Define the Report**
 ```smalltalk
 Object << #SalesMonthlyReport
-	slots: { #salesData . #table . #button . #monthlyTotals };
+	slots: { #salesData . #monthlyTotals };
 	package: 'MySalesApp'
 ```
 
