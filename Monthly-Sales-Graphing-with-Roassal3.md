@@ -56,7 +56,6 @@ Add methods:
 SalesMonthlyReport >> initialize
    monthlyTotals := OrderedDictionary new.
 	self loadData.
-	super initialize.
 	self showBarPlot.
 
 SalesMonthlyReport >> loadData
