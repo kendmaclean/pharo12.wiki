@@ -69,4 +69,4 @@ canvas open setLabel: 'Clickable Bar Chart'.
 
 **2. How to use**
 
-In the Playground click Type "Do it" or Ctrl+D.
+In the Playground click "Do it" or Ctrl+D.
