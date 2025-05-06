@@ -1,6 +1,6 @@
 Okay, let's build a another simple monthly sales app that graphs the totals in a BarPlot using Pharo 12.
 
-**1. Define the Data**
+**1. Copy to Playground**
 ```smalltalk
 
 | chart data canvas barPlot allElements|
@@ -66,3 +66,7 @@ canvas @ RSCanvasController.
 "10. Open in a window"
 canvas open setLabel: 'Clickable Bar Chart'.
 ```
+
+**2. How to use**
+
+In the Playground click Type "Do it" or Ctrl+D.
