@@ -1,7 +1,7 @@
 "Bar Chart with RSBarPlot using Associations in Spec2"
 
 ```smalltalk
-| window allElements |
+
 
 "Create sample data - array of associations"
 data := {
@@ -16,7 +16,6 @@ canvas := RSCanvas new.
 
 "Create the bar plot"
 barPlot := RSBarPlot new
-    xTickLabels: (data collect: #key);
     y: (data collect: #value);
     yourself.
 
@@ -25,6 +24,9 @@ chart := RSCompositeChart new
     container: canvas;
     add: barPlot;
     yourself.
+
+chart horizontalTick fromNames:  (data collect: #key).
+chart verticalTick numberOfTicks: 15.
 
 "Setup chart and build it"
 chart
@@ -48,7 +50,5 @@ allElements doWithIndex: [:bar :index |
 
 "Setup interaction"
 canvas @ RSCanvasController.
+canvas open
 ```
-
-"10. Open in a window"
-canvas open setLabel: 'Clickable Bar Chart'.
