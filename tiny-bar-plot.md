@@ -1,3 +1,4 @@
+```smalltalk
 data := #(15 32 28 45 22 38 19 35).
 labels := #('Jan' 'Feb' 'Mar' 'Apr' 'May' 'Jun' 'Jul' 'Aug').
 
@@ -8,3 +9,4 @@ barPlot := RSBarPlot new
 yourself.
 
 barPlot open
+```
