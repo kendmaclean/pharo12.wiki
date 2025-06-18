@@ -70,7 +70,6 @@ barPlot := RSBarPlot new
 "barPlot horizontalTick fromNames:  (data collect: #key)." "gets overridden by RSCompositeChart"
 
 chart := RSCompositeChart new
-    container: canvas;
     add: barPlot;
     yourself.
 
