@@ -146,7 +146,7 @@ canvas open.
 
 ```
 
-What if you want to put it in as a Spec2 Presenter:
+What if you want to put it in a Spec2 Presenter:
 
 ```smalltalk
 | data presenter barPlot |
