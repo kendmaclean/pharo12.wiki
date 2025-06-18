@@ -130,9 +130,6 @@ canvas := RSCanvas new.
 barPlot := RSBarPlot new
     y: (data collect: #value);
     yourself.
-linePlot := RSLinePlot new
-    y: (data collect: #value);
-    yourself.
 
 chart := RSCompositeChart new
     container: canvas;
@@ -146,5 +143,44 @@ chart
     build.
 
 canvas open.
+
+```
+
+What if you want to put it in as a Spec2 Presenter:
+
+```smalltalk
+| data presenter barPlot |
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+presenter := SpRoassalPresenter new.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+
+chart := RSCompositeChart new
+    container: canvas;
+    add: barPlot;
+    yourself.
+
+chart horizontalTick fromNames:  (data collect: #key).
+
+"Set the chart on the presenter using the script: method"
+presenter script: [ :roassalCanvas |
+    chart container: roassalCanvas.
+    roassalCanvas @ RSCanvasController.
+    chart build.
+].
+
+presenter open.
 
 ```
