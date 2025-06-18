@@ -1,4 +1,4 @@
-# Bar Chart with RSBarPlot using Associations in Spec2
+# Charts with RSBarPlot in Spec2
 ## Start with RSBarPlot
 
 ```smalltalk
