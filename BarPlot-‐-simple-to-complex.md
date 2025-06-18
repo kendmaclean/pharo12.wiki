@@ -1,8 +1,11 @@
-"Bar Chart with RSBarPlot using Associations in Spec2"
+# Bar Chart with RSBarPlot using Associations in Spec2
+## Start with RSBarPlot
 
 ```smalltalk
 
 "Create sample data - array of associations"
+
+
 data := {
     'Apples' -> 120.
     'Oranges' -> 85.
@@ -17,4 +20,95 @@ barPlot := RSBarPlot new
     yourself.
 barPlot horizontalTick fromNames:  (data collect: #key).
 barPlot open
+```
+
+## Add an RSCompositeChart
+
+```smalltalk
+
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+barPlot horizontalTick fromNames:  (data collect: #key).
+
+chart := RSCompositeChart new
+    container: canvas;
+    add: barPlot;
+    yourself.
+
+chart open.
+```
+
+This works, bu you lose you x-axis labels.   Need to add them to the RSCompositeChart object.
+
+```smalltalk
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+"barPlot horizontalTick fromNames:  (data collect: #key)." "gets overridden by RSCompositeChart"
+
+chart := RSCompositeChart new
+    container: canvas;
+    add: barPlot;
+    yourself.
+
+chart horizontalTick fromNames:  (data collect: #key).
+
+chart open.
+
+```
+
+Why does it work this way?  So you add multiple RSBarPlots of RSLinePLots, and only need to update a signle x-axis set of labels
+
+```smalltalk
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+linePlot := RSLinePlot new
+    y: (data collect: #value);
+    yourself.
+
+chart := RSCompositeChart new
+    container: canvas;
+    add: barPlot;
+    add: linePlot;
+    yourself.
+
+chart horizontalTick fromNames:  (data collect: #key).
+
+chart open.
+
 ```
