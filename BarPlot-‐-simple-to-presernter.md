@@ -49,7 +49,7 @@ chart := RSCompositeChart new
 chart open.
 ```
 
-This works, but you lose your x-axis labels.   Need to add them to the RSCompositeChart object.
+This works, but you lose your x-axis labels and your chart is no longer centered.  To get your labels, need to add them to the RSCompositeChart object.
 
 ```smalltalk
 | data barPlot chart |
@@ -113,7 +113,9 @@ chart horizontalTick fromNames:  (data collect: #key).
 chart open.
 
 ```
-You can also put the RSCompositeChart in an RSCanvas (but cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  Generally, RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle.  But if you add your Chart to a canvas, then you can add chart a RSCanvasController, etc.
+In order to center your Chart in the window, you can add it to an RSCanvas and use an RSCanvasController.
+
+You can put the RSCompositeChart in an RSCanvas, even though it is not strictly a shape (you cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  Generally, RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle.  
 
 ```smalltalk
 | data canvas barPlot chart |
