@@ -42,14 +42,13 @@ barPlot := RSBarPlot new
 barPlot horizontalTick fromNames:  (data collect: #key).
 
 chart := RSCompositeChart new
-    container: canvas;
     add: barPlot;
     yourself.
 
 chart open.
 ```
 
-This works, but you lose your x-axis labels and your chart is no longer centered.  To get your labels, need to add them to the RSCompositeChart object.
+This works, but you lose your x-axis labels.  To get your labels, need to add them to the RSCompositeChart object.
 
 ```smalltalk
 | data barPlot chart |
@@ -112,9 +111,10 @@ chart horizontalTick fromNames:  (data collect: #key).
 chart open.
 
 ```
-In order to center your Chart in the window, you can add it to an RSCanvas and use an RSCanvasController.
 
-You can put the RSCompositeChart in an RSCanvas, even though it is not strictly a shape (you cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  Generally, RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle.  
+You can also put the RSCompositeChart in an RSCanvas, even though it is not strictly a shape (you cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  Generally, RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle.  
+
+Using RSCanvas as your container allows you to add interactions to the canvas (uses "@").
 
 ```smalltalk
 | data canvas barPlot chart |
@@ -151,7 +151,7 @@ canvas open.
 
 ```
 
-What if you want to put it in a Spec2 Presenter:
+What if you want to put it in a Spec2 Presenter?  SpRoassalPresenter acts as the go between for Roassal3 and Spec2, and has its own RSCanvas object (called roassalCanvas in this particular example)
 
 ```smalltalk
 | data presenter barPlot |
