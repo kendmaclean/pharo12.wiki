@@ -2,10 +2,9 @@
 ## Start with RSBarPlot
 
 ```smalltalk
+| data barPlot |
 
 "Create sample data - array of associations"
-
-
 data := {
     'Apples' -> 120.
     'Oranges' -> 85.
@@ -25,9 +24,9 @@ barPlot open
 ## Add an RSCompositeChart
 
 ```smalltalk
+| data barPlot chart |
 
 "Create sample data - array of associations"
-
 data := {
     'Apples' -> 120.
     'Oranges' -> 85.
@@ -53,8 +52,9 @@ chart open.
 This works, but you lose your x-axis labels.   Need to add them to the RSCompositeChart object.
 
 ```smalltalk
-"Create sample data - array of associations"
+| data barPlot chart |
 
+"Create sample data - array of associations"
 data := {
     'Apples' -> 120.
     'Oranges' -> 85.
@@ -80,9 +80,11 @@ chart open.
 
 ```
 
-Why does it work this way?  So you can add multiple RSBarPlots of RSLinePLots to the same chart, and only need to update a single set of x-axis labels.
+Why does it work this way?  So you can add multiple RSBarPlots or RSLinePLots to the same chart, and only need to update a single set of x-axis labels.
 
 ```smalltalk
+| data barPlot linePlot chart |
+
 "Create sample data - array of associations"
 
 data := {
@@ -111,9 +113,11 @@ chart horizontalTick fromNames:  (data collect: #key).
 chart open.
 
 ```
-You can also put the RSCompositeChart in an RSCanvas (but cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle...
+You can also put the RSCompositeChart in an RSCanvas (but cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  Generally, RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle.  But if you add your Chart to a canvas, then you can add chart a RSCanvasController, etc.
 
 ```smalltalk
+| data canvas barPlot chart |
+
 "Create sample data - array of associations"
 
 data := {
@@ -134,7 +138,6 @@ barPlot := RSBarPlot new
 chart := RSCompositeChart new
     container: canvas;
     add: barPlot;
-    add: linePlot;
     yourself.
 
 chart horizontalTick fromNames:  (data collect: #key).
@@ -142,6 +145,7 @@ chart
     extent: 500@400;
     build.
 
+canvas @ RSCanvasController.
 canvas open.
 
 ```
