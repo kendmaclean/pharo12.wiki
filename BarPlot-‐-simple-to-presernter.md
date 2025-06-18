@@ -184,3 +184,37 @@ presenter script: [ :roassalCanvas |
 presenter open.
 
 ```
+
+Simplifying it further to just the RSBarPLot being added to the presenter:
+
+```smalltalk
+| data presenter barPlot |
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+presenter := SpRoassalPresenter new.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+
+barPlot horizontalTick fromNames:  (data collect: #key).
+
+"Set the chart on the presenter using the script: method"
+presenter script: [ :roassalCanvas |
+    barPlot container: roassalCanvas.
+    roassalCanvas @ RSCanvasController.
+    barPlot build.
+].
+
+presenter open.
+
+```
