@@ -50,7 +50,7 @@ chart := RSCompositeChart new
 chart open.
 ```
 
-This works, but you lose you x-axis labels.   Need to add them to the RSCompositeChart object.
+This works, but you lose your x-axis labels.   Need to add them to the RSCompositeChart object.
 
 ```smalltalk
 "Create sample data - array of associations"
@@ -111,7 +111,7 @@ chart horizontalTick fromNames:  (data collect: #key).
 chart open.
 
 ```
-What if you want to put it in an RSCanvas
+You can also put the RSCompositeChart in an RSCanvas (but cannot put an RSBarPlot directly in an RSCanvas because it is not a Roassal Shape object).  RSCompositeChart is a higher level container, and can deal with RSBarPlots and RSLinePlots, whereas RSCanvas is a container for more basic shapes like RSBox or RSCircle...
 
 ```smalltalk
 "Create sample data - array of associations"
