@@ -50,7 +50,7 @@ chart := RSCompositeChart new
 chart open.
 ```
 
-This works, bu you lose you x-axis labels.   Need to add them to the RSCompositeChart object.
+This works, but you lose you x-axis labels.   Need to add them to the RSCompositeChart object.
 
 ```smalltalk
 "Create sample data - array of associations"
@@ -80,7 +80,7 @@ chart open.
 
 ```
 
-Why does it work this way?  So you add multiple RSBarPlots of RSLinePLots, and only need to update a signle x-axis set of labels
+Why does it work this way?  So you can add multiple RSBarPlots of RSLinePLots to the same chart, and only need to update a single set of x-axis labels.
 
 ```smalltalk
 "Create sample data - array of associations"
@@ -102,7 +102,6 @@ linePlot := RSLinePlot new
     yourself.
 
 chart := RSCompositeChart new
-    container: canvas;
     add: barPlot;
     add: linePlot;
     yourself.
@@ -110,5 +109,42 @@ chart := RSCompositeChart new
 chart horizontalTick fromNames:  (data collect: #key).
 
 chart open.
+
+```
+What if you want to put it in an RSCanvas
+
+```smalltalk
+"Create sample data - array of associations"
+
+data := {
+    'Apples' -> 120.
+    'Oranges' -> 85.
+    'Bananas' -> 97.
+    'Grapes' -> 65.
+    'Pears' -> 72.
+}.
+
+canvas := RSCanvas new.
+
+"Create the bar plot"
+barPlot := RSBarPlot new
+    y: (data collect: #value);
+    yourself.
+linePlot := RSLinePlot new
+    y: (data collect: #value);
+    yourself.
+
+chart := RSCompositeChart new
+    container: canvas;
+    add: barPlot;
+    add: linePlot;
+    yourself.
+
+chart horizontalTick fromNames:  (data collect: #key).
+chart
+    extent: 500@400;
+    build.
+
+canvas open.
 
 ```
