@@ -4,7 +4,7 @@
 
 SpPresenter << #SimpleChartPresenter
 	slots: { #roassalPresenter };
-	package: 'MyChart-WTF2'a
+	package: 'MyChart-barplot5'a
 
 initializePresenters
     roassalPresenter := self newRoassal. "creates an SpRoassalPresenter object that can be used by Spec"
