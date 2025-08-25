@@ -7,7 +7,7 @@ SpPresenter << #SimpleChartPresenter
 	package: 'MyChart-WTF2'a
 
 initializePresenters
-    roassalPresenter := self newRoassal. "creates an SpRoassalPresenter object"
+    roassalPresenter := self newRoassal. "creates an SpRoassalPresenter object that can be used by Spec"
     self buildChart.
 
 defaultLayout
