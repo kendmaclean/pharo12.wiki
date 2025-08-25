@@ -24,5 +24,7 @@ buildChart
     rsCanvasObject := chart build.
     roassalPresenter canvas: rsCanvasObject.
 
-
 ```
+How to Run
+
+Open a Playground. Type "SimpleChartPresenter new open" and "Do it" (Ctrl+D).
