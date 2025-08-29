@@ -25,8 +25,7 @@ defaultLayout
 renderChart
     chartPresenter script: [ :canvas | 
         | chart bars |
-        "canvas removeShapes."
-        
+       
         chart := RSCompositeChart new.
         bars := RSBarPlot new
             y: ((1 to: 6) collect: [ :i | 60 atRandom ]).
